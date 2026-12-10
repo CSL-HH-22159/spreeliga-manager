@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spreeliga-Manager · Prototyp</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spreeliga">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ec000a">
+<style>
+:root{--bg:#f4f2ee;--karte:#fff;--text:#16181d;--leise:#6b6f78;--linie:#e2dfd8;--rot:#c8102e;--rot-hell:#fbe9ec;--gruen:#1f7a4d;--gelb:#b7791f;--blau:#1d4ed8;--rasen:#2f7d4a;--rasen2:#2a7343;--schatten:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05)}
+@media (prefers-color-scheme:dark){:root{--bg:#121317;--karte:#1b1d23;--text:#eceef2;--leise:#9aa0ab;--linie:#2b2e36;--rot:#ff4d5e;--rot-hell:#3a1c22;--gruen:#4cc38a;--gelb:#e0b04c;--blau:#6b8cff;--rasen:#1f5a36;--rasen2:#1b5131;--schatten:none}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+header{background:var(--karte);border-bottom:3px solid var(--rot);padding:10px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.marke{font-weight:800;text-transform:uppercase;font-size:12px;color:var(--leise);letter-spacing:.03em}
+.marke{display:flex;align-items:center;gap:10px}.marke .logo{height:36px;width:auto;border-radius:3px;display:block}
+.marke b{display:block;font-size:21px;color:var(--text);text-transform:none;letter-spacing:-.01em}.marke b span{color:var(--rot)}
+.titel{font-size:24px;font-weight:800;margin-left:8px}
+.titel small{display:block;font-size:12px;font-weight:600;color:var(--leise);text-transform:uppercase;letter-spacing:.06em}
+.rechts{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button,.knopf{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--linie);background:var(--karte);color:var(--text);cursor:pointer}
+button.haupt{background:var(--rot);border-color:var(--rot);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+input[type=text],select{font:inherit;min-height:44px;padding:0 12px;border:1px solid var(--linie);border-radius:10px;background:var(--bg);color:var(--text)}
+main{padding:16px 20px 40px;max-width:1400px;margin:0 auto}
+.raster{display:grid;grid-template-columns:minmax(260px,.9fr) minmax(420px,1.5fr) minmax(280px,1fr);gap:16px;align-items:start}
+@media (max-width:1100px){.raster{grid-template-columns:1fr 1fr}.raster .mitte{grid-column:1/-1;order:-1}}
+@media (max-width:720px){.raster{grid-template-columns:1fr}}
+.karte{background:var(--karte);border-radius:14px;box-shadow:var(--schatten);border:1px solid var(--linie);overflow:hidden}
+.karte+.karte{margin-top:16px}
+.karte h3{margin:0;padding:12px 14px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--leise);border-bottom:1px solid var(--linie);display:flex;justify-content:space-between;gap:8px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:7px 10px;text-align:left;white-space:nowrap}
+tr+tr td{border-top:1px solid var(--linie)}
+td.z{text-align:right;font-variant-numeric:tabular-nums}td.rang{width:34px;font-weight:800;color:var(--leise);text-align:right}
+tr.wahl{background:var(--rot-hell)}
+.avw{display:inline-block;width:36px;height:36px;border-radius:50%;overflow:hidden;background:var(--bg);vertical-align:middle;margin-right:8px;border:1px solid var(--linie);flex:none}
+.avw img{width:100%;height:100%;display:block}
+.avw.gross{width:56px;height:56px;margin:0}
+.wappen{width:22px;height:22px;object-fit:contain;vertical-align:middle}
+.st-p{font-weight:800}.plus{color:var(--gruen)}.minus{color:var(--rot)}
+.leer{max-width:820px;margin:30px auto;text-align:center}
+.leer p{color:var(--leise)}
+.wahlgitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin:20px 0}
+.wahlgitter button{height:auto;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:600}
+.wahlgitter button .avw{width:72px;height:72px;margin:0}
+.wahlgitter button.aktiv{border:2px solid var(--rot);background:var(--rot-hell)}
+/* Nachrichten */
+.news{padding:10px 14px;display:flex;gap:10px;align-items:flex-start}.news+.news{border-top:1px solid var(--linie)}
+.news .ic{font-size:18px;width:24px;text-align:center;flex:none}.news.mein{background:var(--rot-hell)}
+.news small{display:block;color:var(--leise);font-size:12px}
+/* Spielfeld */
+.feld{background:repeating-linear-gradient(0deg,var(--rasen) 0 42px,var(--rasen2) 42px 84px);padding:14px 8px 10px;display:flex;flex-direction:column-reverse;gap:10px}
+.reihe{display:flex;justify-content:space-around;gap:4px}
+.sp{width:100px;text-align:center;color:#fff;font-size:12px;position:relative;cursor:pointer;border-radius:10px;padding:4px 0}
+.sp.sel{background:rgba(255,255,255,.25);outline:2px solid #fff}
+.sp img{width:54px;height:54px;border-radius:50%;background:#fff;border:2px solid #fff;object-fit:cover}
+.sp .n{font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp .info{font-size:11px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.sp .p{position:absolute;top:0;right:10px;background:var(--karte);color:var(--text);font-weight:800;border-radius:10px;padding:1px 6px;font-size:12px;min-width:24px}
+.sp .p.minus{background:var(--rot);color:#fff}
+.sp.ausfall img{filter:grayscale(1);opacity:.55}
+.marke-aus{position:absolute;top:2px;left:14px;background:var(--rot);color:#fff;border-radius:8px;font-size:11px;font-weight:800;padding:0 5px}
+.bank{display:flex;flex-wrap:wrap;gap:6px;padding:10px}
+.bk{display:flex;align-items:center;gap:6px;border:1px solid var(--linie);border-radius:999px;padding:3px 10px 3px 3px;font-size:13px;cursor:pointer;background:var(--bg)}
+.bk img{width:28px;height:28px;border-radius:50%;object-fit:cover;background:#fff}
+.bk.ok{border-color:var(--gruen);background:rgba(31,122,77,.12)}.bk.sel{outline:2px solid var(--rot)}
+[data-zieh]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+[data-zieh] img{-webkit-user-drag:none;pointer-events:none}
+.sp.ok img{box-shadow:0 0 0 3px var(--gelb)}
+.ziel{outline:3px solid var(--gelb)!important;outline-offset:2px}
+.geist{position:fixed;pointer-events:none;z-index:50;opacity:.9;transform:scale(1.08)}
+.vs{display:inline-block;white-space:nowrap;margin-top:2px;border-radius:8px;padding:0 6px;font-size:10.5px;font-weight:800;letter-spacing:.02em}
+.vs.start{background:#e3f4ea;color:#17683f}.vs.bank{background:#fbf1dc;color:#8a5a0b}.vs.aus,.vs.weg,.vs.verletzt,.vs.gesperrt{background:#f6dfe3;color:#a10f27}
+.markt{display:grid;grid-template-columns:minmax(330px,.85fr) minmax(480px,1.5fr);gap:16px;align-items:start}
+@media (max-width:1000px){.markt{grid-template-columns:1fr}}
+.balken{height:10px;border-radius:6px;background:var(--bg);overflow:hidden;margin-top:6px}.balken i{display:block;height:100%;background:var(--gruen)}
+.balken i.voll{background:var(--rot)}
+.kz{display:flex;align-items:center;gap:8px;padding:6px 14px;font-size:14px}.kz+.kz{border-top:1px solid var(--linie)}
+.kz img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#fff;flex:none}
+.kz .wert{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--leise);font-size:13px;white-space:nowrap}
+.kz.frei{color:var(--leise);font-style:italic;cursor:pointer}
+.xbtn{min-height:34px;padding:0 10px;font-size:13px;border-radius:8px}
+.posk{font-size:11px;font-weight:800;color:var(--leise);text-transform:uppercase;letter-spacing:.06em;padding:10px 14px 4px;display:flex;justify-content:space-between}
+.posk .ok{color:var(--gruen)}
+.filter{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-bottom:1px solid var(--linie);align-items:center}
+.filter .seg button{min-height:38px;padding:0 12px;border-radius:0;margin-left:-1px}.filter .seg button:first-child{border-radius:8px 0 0 8px}.filter .seg button:last-child{border-radius:0 8px 8px 0}
+.filter .seg button.an{background:var(--text);color:var(--bg);border-color:var(--text)}
+.filter select,.filter input[type=search]{min-height:38px;font:inherit;border:1px solid var(--linie);border-radius:8px;background:var(--bg);color:var(--text);padding:0 10px}
+.mt td{padding:6px 10px;font-size:14px}.mt th{padding:8px 10px;text-align:left}
+.mt td.zz{text-align:right;font-variant-numeric:tabular-nums}
+.mt img.f{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#fff;vertical-align:middle;margin-right:8px}
+.mt small{color:var(--leise)}
+.kauf{min-height:34px;padding:0 12px;font-size:13px;border-radius:8px}
+.kauf.nein{opacity:.45}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.25)}.bk.aus{opacity:.55}.bk .pos{font-size:10px;color:var(--leise);font-weight:700}
+.zeile{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--linie);flex-wrap:wrap}
+.zeile .gross{font-size:24px;font-weight:800;margin-left:auto}
+.hinweis{font-size:12px;color:var(--leise);padding:10px 14px;border-top:1px solid var(--linie)}
+.fenster{border:2px solid var(--gelb)}
+.fenster h3{color:var(--gelb)}
+.kand{display:flex;align-items:center;gap:8px;padding:8px 14px;cursor:pointer}.kand+.kand{border-top:1px solid var(--linie)}
+.kand img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#fff}.kand .z{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--leise)}
+.kand.gewaehlt{background:var(--rot-hell)}
+/* Konferenz */
+.uhr{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--rot)}
+.spiel{display:grid;grid-template-columns:1fr 70px 1fr;align-items:center;padding:9px 12px;gap:6px}
+.spiel+.spiel{border-top:1px solid var(--linie)}
+.spiel .h{text-align:right}.spiel .erg{text-align:center;font-weight:800;font-size:18px;background:var(--bg);border-radius:8px;padding:3px 0;transition:background .3s}
+.spiel .erg.blitz{background:var(--gelb);color:#fff}
+.spiel .tore{grid-column:1/-1;font-size:12px;color:var(--leise)}
+.ticker{max-height:520px;overflow:auto}
+.tk{padding:8px 14px;display:flex;gap:10px;font-size:14px}.tk+.tk{border-top:1px solid var(--linie)}
+.tk .m{font-weight:800;width:34px;color:var(--leise);font-variant-numeric:tabular-nums}.tk.mein{background:var(--rot-hell)}
+/* Räume (Büro, Trophäenraum) */
+.buehne{position:relative;width:min(100%,calc((var(--vh) - 110px)*4/3));aspect-ratio:4/3;margin:0 auto;border-radius:14px;overflow:hidden;box-shadow:var(--schatten);container-type:inline-size;background:#1a1410;user-select:none;-webkit-user-select:none}
+.buehne img.bg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.buehne img.nacht{opacity:0;transition:opacity .8s}
+@media (prefers-color-scheme:dark){.buehne img.nacht{opacity:1}}
+.hs{position:absolute;border:0;background:transparent;padding:0;min-height:0;border-radius:1.2cqw;cursor:pointer;z-index:2}
+.hs::after{content:attr(data-name);position:absolute;left:50%;top:100%;transform:translate(-50%,.4cqw);background:rgba(20,16,12,.86);color:#fff;font-size:1.3cqw;font-weight:700;padding:.3cqw .9cqw;border-radius:.6cqw;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+.hs.links::after{left:0;transform:translate(0,.4cqw)}.hs.rechts::after{left:auto;right:0;transform:translate(0,.4cqw)}
+.hs.oben.links::after{transform:translate(0,-.4cqw)}.hs.oben.rechts::after{transform:translate(0,-.4cqw)}
+.hs.oben::after{top:auto;bottom:100%;transform:translate(-50%,-.4cqw)}
+.hs:hover,.hs:focus-visible{outline:none;box-shadow:0 0 0 .25cqw rgba(255,214,120,.95),inset 0 0 2.4cqw rgba(255,214,120,.45)}
+.hs:hover::after,.hs:focus-visible::after{opacity:1}
+@media (hover:none){.hs::after{opacity:.8}}
+.ov{position:absolute;pointer-events:none;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;font-weight:800;z-index:1}
+.ov.kal{flex-direction:column;background:#fffdf4;border:.25cqw solid #c8102e;border-radius:.6cqw;color:#c8102e;transform:rotate(-3deg);box-shadow:0 .3cqw .6cqw rgba(0,0,0,.35);overflow:hidden;padding:.3cqw}.ov.kal b{font-size:2.4em;line-height:1}
+@media (prefers-color-scheme:dark){.ov.kal{filter:brightness(.62)}}
+.buehne.mitkopf{width:min(100%,calc((var(--vh) - 175px)*4/3))}.raumkopf{max-width:min(100%,calc((var(--vh) - 175px)*4/3))!important}
+.ov.lap{flex-direction:column;gap:.3em;color:#a8f0bf;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.15;text-shadow:0 0 .6cqw rgba(120,255,170,.6);overflow:hidden;white-space:nowrap}
+.ov.lap b{font-size:1.6em}.ov.lap .avw{width:1.9em!important;height:1.9em!important;margin:0}
+.badge{position:absolute;z-index:3;pointer-events:none;min-width:2.2cqw;height:2.2cqw;border-radius:1.1cqw;background:#d62839;color:#fff;font-size:1.3cqw;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 .5cqw;box-shadow:0 .2cqw .5cqw rgba(0,0,0,.5)}
+.trophy{position:absolute;transform:translateX(-50%);cursor:pointer;filter:drop-shadow(0 .5cqw .5cqw rgba(0,0,0,.5));z-index:2;transition:transform .15s}
+.trophy:hover{transform:translateX(-50%) scale(1.06)}
+.schild{position:absolute;transform:translateX(-50%);background:linear-gradient(#efd68e,#b38b3c);color:#3a280a;font-size:1cqw;font-weight:800;padding:.1cqw .6cqw;border-radius:.3cqw;white-space:nowrap;box-shadow:0 .15cqw .3cqw rgba(0,0,0,.5);z-index:3;pointer-events:none}
+.schild.klein{font-size:.8cqw;padding:0 .35cqw}
+.schild.gross{font-size:1.4cqw;padding:.2cqw .9cqw}
+.schild.matt{background:rgba(30,22,14,.75);color:#d9c9a8;font-weight:600}
+.raumkopf{display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:min(100%,calc((var(--vh) - 110px)*4/3));margin:0 auto 12px}
+.raumkopf .wer{display:flex;gap:6px;flex-wrap:wrap}
+.raumkopf .wer button{min-height:0;padding:3px;border-radius:50%;border:2px solid transparent;background:none}
+.raumkopf .wer button.an{border-color:var(--rot)}
+.raumkopf .wer .avw{margin:0;width:40px;height:40px}
+.raumkopf .bilanz{font-size:14px;color:var(--leise)}.raumkopf .bilanz b{color:var(--text);font-size:18px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:40;padding:20px}
+.modal>.karte{max-width:620px;width:100%;max-height:86vh;overflow:auto;margin:0}
+.modal .zu{float:right;min-height:34px;margin:6px}
+/* Raumleiste */
+.raeume{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:0 auto 12px}
+.raeume button{min-height:38px;padding:0 12px;font-size:14px;border-radius:999px;position:relative}
+.raeume button.an{background:var(--text);color:var(--bg);border-color:var(--text)}
+.raeume button .punkt{position:absolute;top:2px;right:4px;width:9px;height:9px;border-radius:50%;background:var(--rot)}
+/* Kabine: Taktiktafel */
+.magnet{position:absolute;transform:translate(-1.3cqw,-50%);display:flex;align-items:center;gap:.5cqw;pointer-events:none;z-index:2}
+.magnet>div{display:flex;flex-direction:column}
+.magnet i{display:block;flex:none;width:2.5cqw;height:2.5cqw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a5704a,#5a2f17);border:.25cqw solid #fff;box-shadow:0 .25cqw .4cqw rgba(0,0,0,.45)}
+.magnet.tw i{background:radial-gradient(circle at 35% 30%,#f0d36b,#a7801c)}
+.magnet.wackelt i{border-color:#ffd23f}.magnet.aus i{background:#7a7a7a;border-color:#ff5a5a}
+.magnet>div{background:rgba(32,88,50,.9);border-radius:.3em;padding:.05em .35em;max-width:8.2cqw;overflow:hidden;font-family:"Chalkboard SE","Comic Sans MS","Segoe Print",cursive;line-height:1.1}
+.magnet span{font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.magnet small{font-size:.8em;font-weight:600;color:#e6f5dc;white-space:nowrap}
+.kreide{position:absolute;font-family:"Chalkboard SE","Comic Sans MS","Segoe Print",cursive;font-weight:700;line-height:1.15;background:rgba(32,88,50,.92);padding:.1em .45em;border-radius:.35em;white-space:nowrap;overflow:hidden;max-width:15%;color:#fbfbf2;text-shadow:0 0 .3cqw rgba(255,255,255,.35);pointer-events:none;z-index:2}
+/* Wohnzimmer: Fernseher */
+.tv{position:absolute;left:38.4%;top:7%;width:40.8%;height:30.6%;background:linear-gradient(#0b1d3a,#061226);color:#fff;z-index:1;display:flex;flex-direction:column;overflow:hidden;font-size:1.25cqw}
+.tv .leiste{display:flex;justify-content:space-between;align-items:center;background:#c8102e;padding:.4cqw 1cqw;font-weight:800;letter-spacing:.04em;font-size:1.2cqw}
+.tv .leiste b{font-size:1.8cqw;font-variant-numeric:tabular-nums}
+.tv .zeilen{flex:1;padding:.5cqw 1cqw;display:flex;flex-direction:column;gap:.35cqw}
+.tv .zeilen div{display:flex;gap:.8cqw;white-space:nowrap;animation:rein .4s}.tv .zeilen div span{overflow:hidden;text-overflow:ellipsis;flex:1}.tv .zeilen div em{font-style:normal;opacity:.75;flex:none}
+.tv .zeilen div.mein{color:#ffd23f}
+.tv .fuss{background:rgba(255,255,255,.1);padding:.35cqw 1cqw;font-size:1.05cqw;white-space:nowrap;overflow:hidden}
+@keyframes rein{from{opacity:0;transform:translateY(-.6cqw)}to{opacity:1;transform:none}}
+/* Studio */
+.monolog-logo{position:absolute;left:24%;top:9%;width:52%;text-align:center;z-index:1;pointer-events:none;color:#fff}
+.monolog-logo small{display:block;font-size:1.3cqw;letter-spacing:.4em;font-weight:700;opacity:.8}
+.monolog-logo b{display:block;font-size:4.6cqw;font-weight:900;letter-spacing:-.02em;line-height:1;text-shadow:0 0 1.5cqw rgba(110,150,255,.55)}
+.monolog-logo b span{color:#ff4d5e}
+.zitat{position:absolute;left:23%;top:23.5%;width:48%;height:15%;z-index:1;color:#fff;text-align:center;font-weight:700;line-height:1.25;font-style:italic;text-shadow:0 .2cqw .6cqw rgba(0,0,0,.6);overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.zitat small{display:block;font-style:normal;font-size:.62em;opacity:.8;margin-top:.4em}
+.monitor{position:absolute;left:16.2%;top:43.2%;width:17.2%;height:15.2%;z-index:1;color:#cfe3ff;line-height:1.3;padding:.5cqw .7cqw;overflow:hidden;pointer-events:none;white-space:nowrap}
+.monitor b{display:block;color:#fff;font-size:1.2em;margin-bottom:.2em}
+.fragen{position:absolute;left:3%;right:3%;bottom:3%;z-index:3;background:rgba(14,16,24,.88);border-radius:1.2cqw;padding:1.2cqw 1.4cqw;color:#fff;backdrop-filter:blur(4px)}
+.fragen p{margin:0 0 1cqw;font-size:1.7cqw;font-weight:700}
+.fragen p small{display:block;font-size:1.1cqw;font-weight:600;color:#ff8a96;letter-spacing:.08em;text-transform:uppercase}
+.fragen .wahl{display:grid;grid-template-columns:repeat(3,1fr);gap:1cqw}
+.fragen .wahl button{min-height:0;height:auto;padding:.9cqw 1cqw;font-size:1.3cqw;font-weight:600;text-align:left;border-radius:.8cqw;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);line-height:1.3}
+.fragen .wahl button:hover{background:rgba(255,255,255,.2)}
+.fragen .wahl button em{display:block;font-style:normal;font-size:1cqw;letter-spacing:.08em;text-transform:uppercase;color:#ffd23f;margin-bottom:.3cqw}
+/* Archiv */
+.seite{position:absolute;z-index:1;pointer-events:none;color:#4a2f14;font-family:Georgia,"Times New Roman",serif;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:.3em;overflow:hidden;line-height:1.15}
+.seite b{font-size:1.4em;font-style:italic}
+/* Kneipe */
+.rahmen{position:absolute;z-index:1;overflow:hidden;pointer-events:none;background:#2a1d12}
+.rahmen img{width:100%;height:100%;object-fit:cover;filter:sepia(.35) saturate(.9)}
+.rahmen em{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);color:#f3e2b8;font-style:normal;font-size:.85cqw;font-weight:700;text-align:center;padding:.1cqw 0}
+/* Spreeliga-Chat */
+.handy{max-width:620px;margin:0 auto;border-radius:22px;overflow:hidden;box-shadow:var(--schatten);border:1px solid var(--linie);background:#efe6d8 url(grafik/chat-muster.webp) center/420px repeat;display:flex;flex-direction:column;height:calc(var(--vh) - 170px);min-height:420px}
+@media (prefers-color-scheme:dark){.handy{background-color:#14161b;background-blend-mode:multiply}}
+.handy .kopf{background:#5a3a22;color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.handy .kopf b{font-size:17px}.handy .kopf small{display:block;opacity:.75;font-size:12px}
+.handy .verlauf{flex:1;overflow:auto;padding:12px 12px 18px;display:flex;flex-direction:column;gap:6px}
+.trenner{align-self:center;background:rgba(255,255,255,.85);color:#555;font-size:12px;font-weight:700;border-radius:8px;padding:3px 10px;margin:8px 0 4px;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.msg{display:flex;gap:8px;align-items:flex-end;max-width:86%}
+.msg .avw{width:30px;height:30px;margin:0}
+.blase{background:#fff;color:#16181d;border-radius:4px 14px 14px 14px;padding:6px 10px 4px;box-shadow:0 1px 1px rgba(0,0,0,.12);position:relative;font-size:15px;line-height:1.35}
+.blase .wer{font-size:12.5px;font-weight:800;margin-bottom:1px}
+.blase .zeit{float:right;font-size:11px;color:#8a8f98;margin:6px 0 0 10px}
+.msg.ich{align-self:flex-end;flex-direction:row-reverse}.msg.ich .blase{background:#dcf5c8;border-radius:14px 4px 14px 14px}
+.msg.folge .avw{visibility:hidden}.msg.folge .wer{display:none}
+.reakt{position:absolute;bottom:-12px;right:8px;background:#fff;border-radius:10px;padding:0 5px;font-size:12px;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.msg.mitreakt{margin-bottom:10px}
+.orakelwahl{background:rgba(30,20,50,.9);color:#fff;padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.orakelwahl button{min-height:0;padding:2px;border-radius:50%;background:none;border:2px solid transparent}
+.orakelwahl .avw{width:34px;height:34px;margin:0}
+/* Tablet: echte sichtbare Höhe, Ränder (Notch/Home-Balken), kein Doppeltipp-Zoom */
+:root{--vh:100vh}@supports (height:100dvh){:root{--vh:100dvh}}
+header{padding-top:max(10px,env(safe-area-inset-top));padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+main{padding-bottom:env(safe-area-inset-bottom)}
+button,.knopf,label,[data-raum],[data-zieh]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media (display-mode:standalone){html,body{overscroll-behavior:none}}
+/* Titelbildschirm */
+body.titelmodus header{display:none}
+body.titelmodus{background:#0b0f1a}
+.intro{position:fixed;inset:0;overflow:hidden;background:#0b0f1a;color:#fff;cursor:default;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column;align-items:center;padding:calc(54px + env(safe-area-inset-top)) 16px calc(34px + env(safe-area-inset-bottom))}
+.introhinten{position:absolute;inset:-60px;background:#0b0f1a url(grafik/titel.webp) center/cover;filter:blur(22px) brightness(.4) saturate(1.2)}
+.introbild{position:relative;display:block;max-width:100%;height:calc(var(--vh) * .68);width:auto;aspect-ratio:1408/680;object-fit:cover;border-radius:14px;box-shadow:0 14px 50px rgba(0,0,0,.6)}
+.intro:not(.offen) .introbild{animation:introzoom 1.4s ease-out both}
+@keyframes introzoom{from{transform:scale(.94);opacity:0}}
+.intro.offen .introbild{height:calc(var(--vh) * .46)}
+.intro.panel .introbild{height:calc(var(--vh) * .22)}
+.introschleier{display:none}
+.intromarke{position:absolute;top:max(18px,env(safe-area-inset-top));left:max(22px,env(safe-area-inset-left));display:flex;align-items:center;gap:10px;font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.intromarke img{height:30px;border-radius:3px}
+.intromitte{position:relative;flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:14px}
+.druecke{font-size:clamp(18px,2.6vw,28px);font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:#fff;text-shadow:0 0 12px rgba(80,180,255,.9),0 2px 3px #000;animation:blinken 1.2s steps(2,start) infinite}
+@keyframes blinken{to{visibility:hidden}}
+.intromenue{display:flex;flex-direction:column;gap:5px;min-width:min(420px,86vw)}
+.intromenue.neu{animation:einblenden .35s ease-out}
+@keyframes einblenden{from{opacity:0;transform:translateY(14px)}}
+.intromenue button{background:rgba(10,16,30,.55);border:2px solid rgba(255,255,255,.12);color:#e9eef8;min-height:44px;font-size:18px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 18px;position:relative;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.intromenue button small{font-size:12px;font-weight:600;letter-spacing:.02em;text-transform:none;opacity:.8}
+.intromenue button.wahl{background:var(--rot);border-color:#fff;color:#fff;box-shadow:0 0 18px rgba(200,16,46,.7)}
+.intromenue button.wahl::before{content:'▶';position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:15px;animation:zucken .6s ease-in-out infinite alternate}
+@keyframes zucken{to{left:22px}}
+.intronotiz{max-width:440px;text-align:center;color:#cfd6e4;font-size:14px;margin-top:14px}
+.introfuss{position:absolute;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));text-align:center;font-size:12px;letter-spacing:.08em;color:rgba(255,255,255,.6)}
+.intropanel{background:rgba(10,16,30,.85);border:2px solid rgba(255,255,255,.15);border-radius:14px;padding:18px 22px;width:min(560px,90vw);max-height:100%;overflow:auto;animation:einblenden .3s ease-out;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.intropanel h3{margin:0 0 12px;font-size:20px;letter-spacing:.12em;text-transform:uppercase;text-align:center}
+.optzeile{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.1);flex-wrap:wrap}
+.optzeile>span:first-child{font-weight:800}
+.optwahl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.optwahl em{color:#b8c1d4;font-size:13px}
+.intropanel button{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff;min-height:40px;padding:0 12px}
+.intropanel button.an{background:var(--rot);border-color:#fff}
+.intropanel input{min-height:40px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;padding:0 10px;font:inherit;width:170px}
+.opthinweis{font-size:12.5px;color:#b8c1d4;margin:4px 0 6px}
+.introzurueck{display:block;margin:14px auto 0}
+.mitw p{text-align:center;margin:10px 0;color:#dfe5f0}.mitw b{color:#fff;letter-spacing:.06em;text-transform:uppercase;font-size:12px}
+@media (prefers-reduced-motion:reduce){.introbild,.druecke,.intromenue button.wahl::before{animation:none}}
+.weiterkarte{max-width:620px;margin:0 auto 22px;padding:16px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;text-align:left}
+.weiterkarte .avw{width:54px;height:54px;margin:0}.weiterkarte div{flex:1;min-width:200px}.weiterkarte small{display:block;color:var(--leise)}
+.raeume .rechts{margin-left:auto;display:flex;gap:6px}
+</style>
+</head>
+<body>
+<header>
+  <div class="marke"><img class="logo" src="grafik/monolog-kopf.png" alt=""><div>Spreeliga Monolog<b>Spreeliga-<span>Manager</span></b></div></div>
+  <div class="titel" id="titel"></div>
+  <div class="rechts" id="aktion"></div>
+</header>
+<main id="haupt"></main>
+<script src="sim/engine.js"></script>
+<script>
+'use strict';
+let markt = null, gestartet = false, zurueck = 'titel', trophaeenVon = null;
+let paket, welt, z, ich = 'Chris', ansicht = 'titel', auswahl = null, wechselRaus = null, wechselRein = null, tempo = 1, uhr = null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const V = id => paket.vereine[id] || {};
+const SP = pid => paket.spieler[pid] || {};
+const TRIKOT = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#ddd"/><path d="M12 10l5-3h6l5 3 5 6-4 3-2-2v16H13V17l-2 2-4-3z" fill="#999"/></svg>');
+const foto = pid => SP(pid).foto || TRIKOT;
+const kopf = k => `<span class="avw"><img src="${paket.manager[k].avatar || TRIKOT}" alt=""></span>`;
+const mio = x => (x / 1e6).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' Mio';
+const POS = { GOALKEEPER: 'TW', DEFENDER: 'AB', MIDFIELDER: 'MF', FORWARD: 'ST' };
+const ICON = { abgang: '✈️', verletzt: '🚑', fit: '💪', formhoch: '📈', formkrise: '📉', trainer: '🔄', fenster: '🪟', wechsel: '🔁', bericht: '📰', gesperrt: '🟥', bank: '🪑', startelf: '⬆️' };
+
+// ---------------------------------------------------------------- Start
+function ladePaket(text, merken = true, still = false) {
+  const p = JSON.parse(text);
+  if (p.format !== 'spreeliga-ligapaket') throw new Error('Das ist kein Ligapaket.');
+  paket = p; welt = SpreeSim.bereite(paket);
+  if (merken) ablage('put', 'paket', text).catch(e => console.warn('Ligapaket nicht gemerkt', e));
+  if (!still) zeige('titel');
+}
+// eine Datei für alles: Ligapaket oder Spielstand
+function ladeDatei(f) {
+  f.text().then(t => {
+    const o = JSON.parse(t);
+    if (o.format === 'spreeliga-spielstand') { if (!paket) throw new Error('Bitte zuerst das Ligapaket laden.'); setzeStand(o); merke(true); }
+    else ladePaket(t);
+  }).catch(err => alert(err.message));
+}
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) ladeDatei(f); });
+
+// ---------------------------------------------------------------- Speichern (Browser-Datenbank, bleibt auch offline)
+function db() {
+  return new Promise((ok, nein) => {
+    const r = indexedDB.open('spreeliga-manager', 1);
+    r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains('ablage')) r.result.createObjectStore('ablage'); };
+    r.onsuccess = () => ok(r.result); r.onerror = () => nein(r.error);
+  });
+}
+async function ablage(op, key, wert) {
+  const d = await db();
+  return new Promise((ok, nein) => {
+    const s = d.transaction('ablage', op === 'get' ? 'readonly' : 'readwrite').objectStore('ablage');
+    const r = op === 'get' ? s.get(key) : op === 'del' ? s.delete(key) : s.put(wert, key);
+    r.onsuccess = () => ok(r.result); r.onerror = () => nein(r.error);
+  });
+}
+const datenbasis = () => paket ? `${paket.datenbasis.saison}/${paket.datenbasis.bisSpieltag}` : null;
+let gespeichert = null, speicherTimer = null, spielAktiv = false;   // gespeichert wird nur, solange eine Saison läuft
+const LEERMARKT = () => ({ pos: 'alle', verein: '', q: '', sort: 'erw', nurKaufbar: true, limit: 50 });
+function spielstand() {
+  const a = ansicht === 'live' ? 'nach' : ansicht === 'trophaeen' ? (gestartet ? 'buero' : 'markt') : ansicht;
+  return { format: 'spreeliga-spielstand', version: 1, datenbasis: datenbasis(), paket: paket.erzeugt, gespeichert: new Date().toISOString(), ich, gestartet, ansicht: a, markt, z };
+}
+const kurzinfo = s => ({ ich: s.ich, nr: s.z.nr, ende: s.z.ende, startwert: s.z.startwert, gespeichert: s.gespeichert, gestartet: s.gestartet, passt: s.datenbasis === datenbasis() });
+function merke(sofort) {
+  if (!spielAktiv || !z || !paket || ansicht === 'start' || ansicht === 'titel') return;
+  clearTimeout(speicherTimer);
+  const jetzt = () => { const s = spielstand(); gespeichert = kurzinfo(s); ablage('put', 'spielstand', s).catch(e => console.warn('Speichern fehlgeschlagen', e)); };
+  if (sofort) jetzt(); else speicherTimer = setTimeout(jetzt, 500);
+}
+function setzeStand(s) {
+  if (s.format !== 'spreeliga-spielstand') throw new Error('Das ist kein Spielstand.');
+  if (s.datenbasis !== datenbasis()) throw new Error(`Dieser Spielstand gehört zu einem anderen Ligapaket (Datenstand ${s.datenbasis}, geladen ist ${datenbasis()}).`);
+  z = s.z; ich = s.ich; gestartet = s.gestartet; markt = s.markt || LEERMARKT(); spielAktiv = true;
+  live = null; auswahl = wechselRaus = wechselRein = null;
+  zeige(s.ansicht && s.ansicht !== 'start' && s.ansicht !== 'titel' ? s.ansicht : (gestartet ? 'buero' : 'markt'));
+}
+async function weiterspielen() {
+  try { const s = await ablage('get', 'spielstand'); if (!s) return meldung('Kein Spielstand gefunden.'); setzeStand(s); }
+  catch (e) { alert(e.message); }
+}
+async function sichereDatei(vorhanden) {
+  const s = vorhanden && vorhanden.format ? vorhanden : spielstand(), name = `Spreeliga-Manager ${s.ich} nach ST${String(s.z.nr).padStart(2, '0')} ${s.gespeichert.slice(0, 10)}.json`;
+  const blob = new Blob([JSON.stringify(s)], { type: 'application/json' });
+  if (matchMedia('(pointer:coarse)').matches && navigator.canShare) {   // iPad: Teilen-Menü („In Dateien sichern“)
+    const f = new File([blob], name, { type: 'application/json' });
+    if (navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: 'Spreeliga-Manager · Spielstand' }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+addEventListener('pagehide', () => merke(true));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') merke(true); });
+
+// Start: Ligapaket aus dem Ordner (am PC) oder aus der Browser-Datenbank (iPad), dann Spielstand suchen
+(async () => {
+  let text = null;
+  if (location.protocol.startsWith('http')) try { const r = await fetch('../ligapaket/spreeliga-ligapaket.json', { cache: 'no-store' }); if (r.ok) text = await r.text(); } catch (e) {}
+  try {
+    if (text) ladePaket(text, true, true);
+    else { const t = await ablage('get', 'paket'); if (t) ladePaket(t, false, true); }
+  } catch (e) { console.warn(e); }
+  try { const s = paket && await ablage('get', 'spielstand'); if (s) gespeichert = kurzinfo(s); } catch (e) { console.warn(e); }
+  zeige('titel');
+})();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(e => console.warn('Offline-Speicher nicht verfügbar', e));
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+function passe() {
+  document.querySelectorAll('[data-fs]').forEach(el => {
+    const b = +el.dataset.fs; let f = 1; el.style.fontSize = b + 'cqw';
+    while (f > 0.45 && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)) { f -= 0.05; el.style.fontSize = (b * f) + 'cqw'; }
+    const sp = el.querySelector('span'); if (el.closest('.magnet') && sp && sp.scrollWidth > sp.clientWidth + 1) el.title = sp.textContent;
+  });
+}
+new MutationObserver(() => requestAnimationFrame(passe)).observe(document.getElementById('haupt'), { childList: true, subtree: true });
+window.addEventListener('resize', () => requestAnimationFrame(passe));
+if (document.fonts) document.fonts.ready.then(passe);
+function zeige(a) { if (a !== 'trophaeen') zurueck = a; ansicht = a; document.body.classList.toggle('titelmodus', a === 'titel'); zeichne(); window.scrollTo(0, 0); merke(); }
+function zeichne() {
+  ({ titel: titelSeite, start: startSeite, markt: marktSeite, vor: vorSeite, live: liveSeite, nach: nachSeite, ende: endSeite, buero: bueroSeite, trophaeen: trophaeenSeite, kabine: kabineSeite, studio: studioSeite, archiv: archivSeite, kneipe: kneipeSeite, chat: chatSeite })[ansicht]();
+  raumleiste();
+}
+const RAEUME = [['buero', '🏢 Büro'], ['chat', '💬 Chat'], ['vor', '📋 Vorbereitung'], ['kabine', '🧑‍🏫 Kabine'], ['studio', '🎙 Studio'], ['kneipe', '🍺 Kneipe'], ['archiv', '📚 Archiv'], ['trophaeen', '🏆 Trophäen']];
+function raumleiste() {
+  // nur in der Saison und nicht während Konferenz/Ergebnissen (dort muss erst „Weiter“ den nächsten Spieltag vorbereiten)
+  document.querySelectorAll('.raeume').forEach(e => e.remove());
+  if (!z || !gestartet || ['live', 'nach', 'start', 'titel', 'markt'].includes(ansicht)) return;
+  const ende = z.nr >= z.ende, offen = interviewOffen();
+  const l = RAEUME.filter(([id]) => !(ende && (id === 'vor' || id === 'kabine')));
+  $('#haupt').insertAdjacentHTML('afterbegin', `<nav class="raeume">${l.map(([id, t]) => `<button data-raum="${id}" class="${ansicht === id ? 'an' : ''}">${t}${(id === 'studio' && offen) || (id === 'chat' && chatUngelesen()) ? '<span class="punkt"></span>' : ''}</button>`).join('')}</nav>`);
+  $('.raeume').insertAdjacentHTML('beforeend', `<span class="rechts"><button id="rsichern" title="Spielstand als Datei sichern">💾 Sichern</button><button id="rmenu" title="Zum Startbildschirm – der Spielstand bleibt gespeichert">🏠 Menü</button></span>`);
+  $('#rsichern').onclick = () => sichereDatei();
+  $('#rmenu').onclick = () => { merke(true); spielAktiv = false; titelOffen = true; titelPanel = null; titelWahl = 0; zeige('titel'); };
+  document.querySelectorAll('[data-raum]').forEach(b => b.onclick = () => { if (b.dataset.raum === 'trophaeen') trophaeenVon = ich; zeige(b.dataset.raum); });
+}
+
+// ---------------------------------------------------------------- Titelbildschirm (wie früher: Bild, „Tippen zum Starten“, Hauptmenü)
+const OPT_KEY = 'spreeliga-optionen';
+const OPT = Object.assign({ tempo: 330, startwert: 'Sommer2027', chat: 1 }, (() => { try { return JSON.parse(localStorage.getItem(OPT_KEY) || '{}'); } catch (e) { return {}; } })());
+const optSpeichern = () => { try { localStorage.setItem(OPT_KEY, JSON.stringify(OPT)); } catch (e) {} };
+let titelOffen = false, titelPanel = null, titelWahl = 0, titelNeu = false;
+function titelPunkte() {
+  if (!paket) return [['paket', 'Ligapaket laden']];
+  const g = gespeichert && gespeichert.passt && paket.manager[gespeichert.ich] ? gespeichert : null;
+  return [...(g ? [['weiter', 'Weiterspielen']] : []), ['neu', 'Neues Spiel'], ['laden', 'Spielstand laden'], ['trophaeen', 'Trophäenraum'], ['optionen', 'Optionen'], ['mitwirkende', 'Mitwirkende']];
+}
+function standText(g) {
+  const wann = new Date(g.gespeichert).toLocaleString('de-DE', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return `${esc(g.ich)} · ${!g.gestartet ? 'im Transferfenster' : g.nr >= g.ende ? 'Saison beendet' : g.nr ? `nach dem ${g.nr}. Spieltag` : 'vor dem 1. Spieltag'} · ${wann}`;
+}
+function titelSeite() {
+  $('#titel').innerHTML = ''; $('#aktion').innerHTML = '';
+  const punkte = titelPunkte(); titelWahl = Math.min(titelWahl, punkte.length - 1);
+  const g = gespeichert && gespeichert.passt && paket && paket.manager[gespeichert.ich] ? gespeichert : null;
+  let mitte;
+  if (!titelOffen) mitte = `<div class="druecke">${matchMedia('(pointer:coarse)').matches ? 'Tippen zum Starten' : 'Drücke eine Taste'}</div>`;
+  else if (titelPanel === 'optionen') {
+    const wahl = (name, werte, akt) => `<div class="optzeile"><span>${name}</span><span class="optwahl">${werte.map(([v, t]) => `<button data-opt="${name}" data-v="${v}" class="${String(akt) === String(v) ? 'an' : ''}">${t}</button>`).join('')}</span></div>`;
+    mitte = `<div class="intropanel"><h3>Optionen</h3>
+      ${wahl('Konferenz', [[600, 'Gemütlich'], [330, 'Normal'], [110, 'Schnell']], OPT.tempo)}
+      ${wahl('Spreeliga-Chat', [[0.6, 'Ruhig'], [1, 'Normal'], [1.35, 'Gesprächig']], OPT.chat)}
+      <div class="optzeile"><span>Startwert</span><input id="optstart" type="text" value="${esc(OPT.startwert)}" aria-label="Startwert"></div>
+      <p class="opthinweis">Gleicher Startwert = gleiche Bundesliga-Saison für alle. Für den Sommerpausen-Pokal spielen alle mit demselben Startwert.</p>
+      <div class="optzeile"><span>Spielstand</span><span class="optwahl">${g ? `<button id="optsichern">💾 Als Datei sichern</button><button id="optloeschen">Löschen</button>` : '<em>keiner gespeichert</em>'}</span></div>
+      <div class="optzeile"><span>Ligapaket</span><span class="optwahl"><em>Stand ${paket.datenbasis.bisSpieltag}. Spieltag ${esc(paket.datenbasis.saison)}</em><button id="optpaket">Neu laden</button></span></div>
+      <button class="introzurueck" data-zurueck>◀ Zurück</button></div>`;
+  } else if (titelPanel === 'mitwirkende') {
+    mitte = `<div class="intropanel mitw"><h3>Mitwirkende</h3>
+      <p><b>Idee, Bilder &amp; Spielleitung</b><br>Chris · Spreeliga Monolog</p>
+      <p><b>Programmierung</b><br>Chris mit Claude</p>
+      <p><b>Die Manager der Spreeliga</b><br>${Object.keys(paket.manager).map(esc).join(' · ')}</p>
+      <p><b>Daten</b><br>kicker-Managerspiel Interactive – nur für die Liga, nicht öffentlich</p>
+      <p><b>Vorbild</b><br>Anstoß 3 – mit Respekt vor allen Managern, die in den 90ern nächtelang Kader gebaut haben</p>
+      <button class="introzurueck" data-zurueck>◀ Zurück</button></div>`;
+  } else {
+    mitte = `<nav class="intromenue ${titelNeu ? 'neu' : ''}">${punkte.map(([id, t], i) => `<button data-menue="${id}" class="${i === titelWahl ? 'wahl' : ''}"><span>${t}</span>${id === 'weiter' && g ? `<small>${standText(g)}</small>` : ''}</button>`).join('')}</nav>
+      ${!paket ? '<p class="intronotiz">Einmal das Ligapaket laden (auf dem iPad aus der Dateien-App) – danach bleibt es auf diesem Gerät, auch offline.</p>' : ''}`;
+  }
+  $('#haupt').innerHTML = `<div class="intro ${titelOffen ? 'offen' : ''} ${titelPanel ? 'panel' : ''}"><div class="introhinten"></div><img class="introbild" src="grafik/titel.webp" alt="Spreeliga">
+    <div class="intromarke"><img src="grafik/monolog-kopf.png" alt=""><span>Spreeliga Monolog präsentiert</span></div>
+    <div class="intromitte">${mitte}</div>
+    <div class="introfuss">Der Spreeliga-Manager · Sommerpause${paket ? ` · Datenstand ${paket.datenbasis.bisSpieltag}. Spieltag ${esc(paket.datenbasis.saison)}` : ''}</div>
+    <input id="datei" type="file" accept=".json,application/json" hidden></div>`;
+  $('#datei').onchange = e => { const f = e.target.files[0]; if (f) ladeDatei(f); };
+  titelNeu = false;
+  if (!titelOffen) { $('.intro').onclick = () => { titelOffen = true; titelNeu = true; titelSeite(); }; return; }
+  document.querySelectorAll('[data-menue]').forEach((b, i) => { b.onclick = () => { titelWahl = i; titelAktion(b.dataset.menue); }; b.onmouseenter = () => { if (titelWahl !== i) { titelWahl = i; document.querySelectorAll('[data-menue]').forEach((x, j) => x.classList.toggle('wahl', j === i)); } }; });
+  document.querySelectorAll('[data-zurueck]').forEach(b => b.onclick = () => { titelPanel = null; titelSeite(); });
+  document.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => { if (b.dataset.opt === 'Konferenz') OPT.tempo = +b.dataset.v; else OPT.chat = +b.dataset.v; optSpeichern(); titelSeite(); });
+  if ($('#optstart')) $('#optstart').onchange = e => { OPT.startwert = e.target.value.trim() || 'Sommer2027'; optSpeichern(); };
+  if ($('#optsichern')) $('#optsichern').onclick = async () => { const s = await ablage('get', 'spielstand'); if (s) sichereDatei(s); };
+  if ($('#optloeschen')) $('#optloeschen').onclick = async () => { if (!confirm('Gespeicherten Spielstand wirklich löschen? Das lässt sich nicht rückgängig machen.')) return; await ablage('del', 'spielstand'); gespeichert = null; titelSeite(); };
+  if ($('#optpaket')) $('#optpaket').onclick = () => $('#datei').click();
+}
+function titelAktion(id) {
+  if (id === 'weiter') weiterspielen();
+  else if (id === 'neu') zeige('start');
+  else if (id === 'laden' || id === 'paket') $('#datei').click();
+  else if (id === 'trophaeen') { trophaeenVon = ich; zeige('trophaeen'); }
+  else { titelPanel = id; titelSeite(); }
+}
+document.addEventListener('keydown', e => {
+  if (ansicht !== 'titel' || e.target.tagName === 'INPUT') return;
+  if (!titelOffen) { titelOffen = true; titelNeu = true; titelSeite(); e.preventDefault(); return; }
+  if (titelPanel) { if (e.key === 'Escape' || e.key === 'Backspace') { titelPanel = null; titelSeite(); } return; }
+  const n = titelPunkte().length;
+  if (e.key === 'ArrowDown') titelWahl = (titelWahl + 1) % n;
+  else if (e.key === 'ArrowUp') titelWahl = (titelWahl + n - 1) % n;
+  else if (e.key === 'Enter' || e.key === ' ') { const b = document.querySelectorAll('[data-menue]')[titelWahl]; if (b) b.click(); return; }
+  else return;
+  e.preventDefault(); document.querySelectorAll('[data-menue]').forEach((x, j) => x.classList.toggle('wahl', j === titelWahl));
+});
+
+// ---------------------------------------------------------------- Neues Spiel: Manager wählen
+function startSeite() {
+  if (!paket) return zeige('titel');
+  $('#titel').innerHTML = `<small>Neues Spiel</small>Wen spielst du?`;
+  $('#aktion').innerHTML = `<button id="zurtitel">◀ Hauptmenü</button><input id="startwert" type="text" value="${esc(OPT.startwert)}" aria-label="Startwert" title="Startwert – gleicher Startwert = gleiche Saison" style="width:160px"><button class="haupt" id="los">Saison starten ▶</button>`;
+  $('#zurtitel').onclick = () => zeige('titel');
+  $('#haupt').innerHTML = `<div class="leer"><h2>Wen spielst du?</h2><p>Die anderen zehn übernimmt der Computer – mit ihren echten Kadern (Stand ${paket.datenbasis.bisSpieltag}. Spieltag ${esc(paket.datenbasis.saison)}).</p>
+    <div class="wahlgitter">${Object.values(paket.manager).map(m => `<button data-k="${m.kurz}" class="${m.kurz === ich ? 'aktiv' : ''}">${kopf(m.kurz)}${esc(m.name)}</button>`).join('')}</div>
+    <p>Gleicher Startwert = gleiche Bundesliga-Saison für alle. Als Nächstes kommt das Transferfenster: Dein Kader ist vorbelegt, du kannst ihn beliebig umbauen.</p></div>`;
+  document.querySelectorAll('.wahlgitter button').forEach(b => b.onclick = () => { ich = b.dataset.k; document.querySelectorAll('.wahlgitter button').forEach(x => x.classList.toggle('aktiv', x === b)); });
+  $('#los').onclick = () => {
+    if (gespeichert && gespeichert.passt && !confirm(`Neue Saison starten? Der gespeicherte Spielstand (${gespeichert.ich}) wird dabei überschrieben. Sichere ihn vorher im Hauptmenü unter Optionen, wenn du ihn behalten willst.`)) return;
+    const sw = $('#startwert').value.trim() || 'Sommer2027'; if (sw !== OPT.startwert) { OPT.startwert = sw; optSpeichern(); }
+    z = SpreeSim.neueSaison(welt, sw, { mensch: ich }); gestartet = false; spielAktiv = true;
+    markt = LEERMARKT();
+    zeige('markt');
+  };
+}
+
+// ---------------------------------------------------------------- Transfermarkt vor der Saison
+const POSNAME = { GOALKEEPER: 'Torhüter', DEFENDER: 'Abwehr', MIDFIELDER: 'Mittelfeld', FORWARD: 'Sturm' };
+function marktSeite() {
+  const m = mein(), st = SpreeSim.kaderStatus(welt, m.kader);
+  $('#titel').innerHTML = `<small>Transferfenster vor der Saison</small>Kader zusammenstellen`;
+  $('#aktion').innerHTML = `<button id="leeren">Kader leeren</button><button id="auffuellen">${st.offen ? 'Auffüllen' : 'Automatisch neu zusammenstellen'}</button><button class="haupt" id="fertig" ${st.ok ? '' : 'disabled'}>Saison starten ▶</button>`;
+  const anteil = Math.min(100, 100 * st.wert / welt.obergrenze);
+  const kaderHtml = ['GOALKEEPER', 'DEFENDER', 'MIDFIELDER', 'FORWARD'].map(p => {
+    const ids = m.kader.filter(pid => SP(pid).position === p).sort((a, b) => (SP(b).marktwert || 0) - (SP(a).marktwert || 0));
+    const j = st.je[p];
+    const zeilen = ids.map(pid => { const weg = !welt.spieler[pid]; return `<div class="kz"><img src="${foto(pid)}" alt=""><div><b>${esc(SP(pid).kurz)}</b> <small style="color:var(--leise)">${weg ? '<span class="minus">nicht mehr in der BL</span>' : esc(V(SP(pid).verein).kurz)}</small><br><small style="color:var(--leise)">${schnittText(pid)}</small></div><span class="wert">${mio(SP(pid).marktwert || 0)}</span><button class="xbtn" data-weg="${pid}" aria-label="verkaufen">✕</button></div>`; }).join('');
+    const frei = Array.from({ length: Math.max(0, j.soll - j.ist) }, () => `<div class="kz frei" data-pos="${p}">+ freier Platz</div>`).join('');
+    return `<div class="posk"><span>${POSNAME[p]}</span><span class="${j.ist === j.soll ? 'ok' : ''}">${j.ist} / ${j.soll}</span></div>${zeilen}${frei}`;
+  }).join('');
+  // Marktliste
+  let liste = Object.values(welt.spieler).filter(s => !m.kader.includes(s.pid));
+  if (markt.pos !== 'alle') liste = liste.filter(s => s.pos === markt.pos);
+  if (markt.verein) liste = liste.filter(s => s.verein === markt.verein);
+  if (markt.q) { const q = markt.q.toLowerCase(); liste = liste.filter(s => (SP(s.pid).name || '').toLowerCase().includes(q)); }
+  const sn = pid => SpreeSim.schnitt(welt, z, pid).wert ?? -99;
+  const SORT = { erw: (a, b) => b.erwartung - a.erwartung, schnitt: (a, b) => sn(b.pid) - sn(a.pid), teuer: (a, b) => (SP(b.pid).marktwert || 0) - (SP(a.pid).marktwert || 0),
+    billig: (a, b) => (SP(a.pid).marktwert || 0) - (SP(b.pid).marktwert || 0), pl: (a, b) => b.erwartung / (SP(b.pid).marktwert || 1) - a.erwartung / (SP(a.pid).marktwert || 1) };
+  liste.sort(SORT[markt.sort]);
+  const mitGrund = liste.map(s => ({ s, grund: SpreeSim.kaufPruefen(welt, m.kader, s.pid) }));
+  const gezeigt = (markt.nurKaufbar ? mitGrund.filter(x => !x.grund) : mitGrund);
+  const zeilen = gezeigt.slice(0, markt.limit).map(({ s, grund }) => `<tr>
+      <td><img class="f" src="${foto(s.pid)}" alt=""><b>${esc(SP(s.pid).name)}</b><br><small><img class="wappen" src="${V(s.verein).wappen || ''}" alt="" style="width:14px;height:14px;margin-right:4px">${esc(V(s.verein).kurz)}</small></td>
+      <td>${POS[s.pos]}</td><td class="zz">${mio(SP(s.pid).marktwert || 0)}</td><td class="zz">${schnittText(s.pid, true)}</td><td class="zz">≈${zahl(s.erwartung)}</td>
+      <td class="zz"><button class="kauf ${grund ? 'nein' : 'haupt'}" data-kauf="${s.pid}" ${grund ? `data-grund="${esc(grund)}"` : ''}>Kaufen</button></td></tr>`).join('');
+  const vereine = Object.values(paket.vereine).sort((a, b) => a.kurz.localeCompare(b.kurz));
+  $('#haupt').innerHTML = `<div class="markt">
+    <section class="karte"><h3><span>Dein Kader</span><span>${m.kader.length} / 22</span></h3>
+      <div style="padding:10px 14px;border-bottom:1px solid var(--linie)"><div style="display:flex;justify-content:space-between"><b>Kaderwert ${mio(st.wert)}</b><span style="color:var(--leise)">frei ${mio(Math.max(0, st.frei))} von ${mio(welt.obergrenze)}</span></div>
+        <div class="balken"><i class="${st.wert > welt.obergrenze ? 'voll' : ''}" style="width:${anteil}%"></i></div></div>
+      ${kaderHtml}
+      <div class="hinweis">Transfers vor der Saison sind unbegrenzt. Ein Spieler kann bei mehreren Managern sein. Verkauf zum Marktwert.</div></section>
+    <section class="karte"><h3><span>Spielermarkt</span><span>${gezeigt.length} Spieler</span></h3>
+      <div class="filter"><div class="seg">${[['alle', 'Alle'], ['GOALKEEPER', 'TW'], ['DEFENDER', 'AB'], ['MIDFIELDER', 'MF'], ['FORWARD', 'ST']].map(([k, t]) => `<button data-pos="${k}" class="${markt.pos === k ? 'an' : ''}">${t}</button>`).join('')}</div>
+        <select id="fverein" aria-label="Verein"><option value="">Alle Vereine</option>${vereine.map(v => `<option value="${Object.keys(paket.vereine).find(k => paket.vereine[k] === v)}" ${markt.verein && paket.vereine[markt.verein] === v ? 'selected' : ''}>${esc(v.kurz)}</option>`).join('')}</select>
+        <input type="search" id="fsuche" placeholder="Name suchen" value="${esc(markt.q)}" aria-label="Name suchen">
+        <select id="fsort" aria-label="Sortierung">${[['erw', 'erwartete Punkte'], ['schnitt', 'Ø Punkte'], ['pl', 'Preis-Leistung'], ['teuer', 'Marktwert ↓'], ['billig', 'Marktwert ↑']].map(([k, t]) => `<option value="${k}" ${markt.sort === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
+        <label style="font-size:13px;display:flex;align-items:center;gap:6px"><input type="checkbox" id="fkaufbar" ${markt.nurKaufbar ? 'checked' : ''}> nur kaufbar</label></div>
+      <table class="mt"><tr><th>Spieler</th><th>Pos</th><th style="text-align:right">Marktwert</th><th style="text-align:right">Ø</th><th style="text-align:right">≈/ST</th><th></th></tr>${zeilen || '<tr><td colspan="6" style="color:var(--leise)">Keine Spieler für diese Auswahl.</td></tr>'}</table>
+      ${gezeigt.length > markt.limit ? `<div style="padding:10px 14px"><button id="mehr" style="width:100%">Weitere ${Math.min(50, gezeigt.length - markt.limit)} anzeigen</button></div>` : ''}
+      <div class="hinweis">Ø = kicker-Schnitt je Einsatz (VS = Vorsaison). ≈/ST = erwartete Punkte je Spieltag laut Rechenmaschine. Preis-Leistung = erwartete Punkte je Mio.</div></section></div>`;
+  const neu = () => { markt.limit = 50; marktSeite(); };
+  document.querySelectorAll('[data-weg]').forEach(b => b.onclick = () => { m.kader = m.kader.filter(p => p !== b.dataset.weg); marktSeite(); });
+  document.querySelectorAll('.kz.frei').forEach(e => e.onclick = () => { markt.pos = e.dataset.pos; neu(); });
+  document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { markt.pos = b.dataset.pos; neu(); });
+  document.querySelectorAll('[data-kauf]').forEach(b => b.onclick = () => {
+    if (b.dataset.grund) return meldung(b.dataset.grund);
+    m.kader = m.kader.concat([b.dataset.kauf]); marktSeite();
+  });
+  $('#fverein').onchange = e => { markt.verein = e.target.value; neu(); };
+  $('#fsort').onchange = e => { markt.sort = e.target.value; neu(); };
+  $('#fkaufbar').onchange = e => { markt.nurKaufbar = e.target.checked; neu(); };
+  let tipp; $('#fsuche').oninput = e => { clearTimeout(tipp); tipp = setTimeout(() => { markt.q = e.target.value; neu(); const f = $('#fsuche'); f.focus(); f.setSelectionRange(f.value.length, f.value.length); }, 250); };
+  const mehr = $('#mehr'); if (mehr) mehr.onclick = () => { markt.limit += 50; marktSeite(); };
+  $('#leeren').onclick = () => { m.kader = []; marktSeite(); };
+  $('#auffuellen').onclick = () => {
+    const offen = SpreeSim.kaderStatus(welt, m.kader).offen;
+    m.kader = offen ? SpreeSim.autoFuellen(welt, m.kader, { behalte: m.kader }) : SpreeSim.autoFuellen(welt, []);
+    meldung(offen ? 'Offene Plätze aufgefüllt – deine Spieler bleiben.' : 'Kader automatisch neu zusammengestellt.'); marktSeite();
+  };
+  $('#fertig').onclick = () => { m.aufstellung = null; SpreeSim.vorbereiten(welt, z); gestartet = true; chatVor(); zeige('buero'); };
+}
+
+// ---------------------------------------------------------------- Hilfen
+const nr = () => z.nr + 1;
+const mein = () => z.manager[ich];
+function ausfall(pid, n) { const g = SpreeSim.grund(z, pid, n); return g === 'weg' ? 'weg' : g === 'verletzt' ? `verletzt (${z.verletzt[pid].bis - n + 1})` : g === 'gesperrt' ? 'gesperrt' : null; }
+const VS_TEXT = { start: 'Startelf', bank: 'Bank', aus: 'nicht im Kader', verletzt: 'verletzt', weg: 'weg', gesperrt: 'gesperrt' };
+const ep = (pid, n) => (Math.round(SpreeSim.erwartung(welt, z, pid, n) * 10) / 10).toLocaleString('de-DE');
+const zahl = x => (Math.round(x * 10) / 10).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+function schnittText(pid, kurz) {
+  const sn = SpreeSim.schnitt(welt, z, pid);
+  if (sn.wert == null) return kurz ? 'kein Ø' : 'noch kein Schnitt';
+  return `Ø ${zahl(sn.wert)} ${sn.quelle === 'vorsaison' ? (kurz ? 'VS' : '(Vorsaison)') : (kurz ? `(${sn.einsaetze})` : `(${sn.einsaetze} Sp.)`)}`;
+}
+function vs(pid, n, feld) { const v = SpreeSim.voraussichtlich(z, pid, n); if (!v) return ''; const mitP = v === 'start' || v === 'bank';
+  return `${feld ? `<div class="info">${schnittText(pid)}</div>` : ''}<span class="vs ${v}">${VS_TEXT[v]}${v === 'verletzt' ? ' (' + (z.verletzt[pid].bis - n + 1) + ')' : ''}${mitP ? ' · ≈' + ep(pid, n) : ''}</span>${feld ? '' : ` <span style="font-size:11px;color:var(--leise)">${schnittText(pid, true)}</span>`}`; }
+function rangliste() {
+  const l = Object.values(z.manager).sort((a, b) => b.gesamt - a.gesamt);
+  return l.map(m => ({ m, rang: 1 + l.filter(x => x.gesamt > m.gesamt).length }));
+}
+function spreeligaKarte(mitST) {
+  const letzte = z.spieltage[z.spieltage.length - 1];
+  return `<section class="karte"><h3><span>Spreeliga</span><span>${mitST ? 'ST · ' : ''}Gesamt</span></h3><table>${rangliste().map(({ m, rang }) =>
+    `<tr class="${m.kurz === ich ? 'wahl' : ''}"><td class="rang">${rang}.</td><td>${kopf(m.kurz)}${esc(paket.manager[m.kurz].name)}</td>
+     ${mitST ? `<td class="z">${letzte ? letzte.manager[m.kurz].punkte : ''}</td>` : ''}<td class="z st-p">${m.gesamt}</td></tr>`).join('')}</table></section>`;
+}
+function tabelleKarte() {
+  const t = Object.values(z.tabelle).sort((a, b) => b.pkt - a.pkt || (b.tf - b.tg) - (a.tf - a.tg) || b.tf - a.tf);
+  return `<section class="karte"><h3><span>Bundesliga</span><span>Sp · Tore · Pkt</span></h3><table>${t.map((x, i) =>
+    `<tr><td class="rang">${i + 1}.</td><td><img class="wappen" src="${V(x.id).wappen || ''}" alt="" style="margin-right:8px">${esc(V(x.id).kurz)}${z.trainer[x.id] ? ' <span title="neuer Trainer">🔄</span>' : ''}</td>
+     <td class="z">${x.sp}</td><td class="z">${x.tf}:${x.tg}</td><td class="z st-p">${x.pkt}</td></tr>`).join('')}</table></section>`;
+}
+function newsKarte() {
+  const e = z.nachrichten[z.nachrichten.length - 1];
+  const meineIds = new Set(mein().kader);
+  const meinName = paket.manager[ich].name;
+  const alle = e ? e.news : [];
+  // je Spieler nur eine Meldung (Schlagzeile schlägt Verletzungsmeldung), Wechsel anderer Manager gesondert
+  const gesehen = new Set(), liste = [];
+  for (const n of alle) {
+    if (n.art === 'wechsel' && !n.text.startsWith(meinName)) continue;
+    if (n.pid) { if (gesehen.has(n.pid)) continue; gesehen.add(n.pid); }
+    liste.push(n);
+  }
+  const andere = alle.filter(n => n.art === 'wechsel' && !n.text.startsWith(meinName));
+  const istMein = n => (n.pid && meineIds.has(n.pid)) || (n.art === 'wechsel') || n.art === 'fenster';
+  const RANG = { abgang: 0, trainer: 1, bericht: 2, gesperrt: 3, verletzt: 4, formhoch: 5, formkrise: 5, bank: 6, startelf: 6, fit: 7 };
+  const meine = liste.filter(istMein), rest = liste.filter(n => !istMein(n)).sort((x, y) => (RANG[x.art] ?? 5) - (RANG[y.art] ?? 5));
+  const zeile = n => `<div class="news ${n.pid && meineIds.has(n.pid) ? 'mein' : ''}"><span class="ic">${ICON[n.art] || '•'}</span><div>${esc(n.text)}${n.pid && meineIds.has(n.pid) ? '<small>betrifft deinen Kader</small>' : ''}</div></div>`;
+  const klapp = (titel, l, html) => l.length ? `<details class="news" style="display:block"><summary style="cursor:pointer;font-weight:600">${titel}</summary>${html}</details>` : '';
+  return `<section class="karte"><h3><span>Nachrichten</span><span>vor dem ${nr()}. Spieltag</span></h3>
+    ${meine.map(zeile).join('')}
+    ${rest.slice(0, 6).map(zeile).join('')}
+    ${!meine.length && !rest.length ? '<div class="news"><span class="ic">☕</span><div>Ruhige Woche. Keine besonderen Vorkommnisse.</div></div>' : ''}
+    ${klapp(`📋 ${rest.length - 6} weitere Meldungen`, rest.slice(6), rest.slice(6).map(n => `<div style="font-size:13px;padding-top:6px">${ICON[n.art] || '•'} ${esc(n.text)}</div>`).join(''))}
+    ${klapp(`🔁 ${andere.length} Wechsel der anderen Manager`, andere, andere.map(n => `<div style="font-size:13px;padding-top:6px">${esc(n.text)}</div>`).join(''))}</section>`;
+}
+
+// ---------------------------------------------------------------- Vorbereitung
+function vorSeite() {
+  const n = nr(), m = mein();
+  $('#titel').innerHTML = `<small>Vorbereitung</small>${n}. Spieltag`;
+  $('#aktion').innerHTML = `<button id="auto">Automatisch aufstellen</button><button class="haupt" id="anpfiff">Anpfiff ▶</button>`;
+  const a = m.aufstellung;
+  const elf = new Set(a.startelf);
+  const reihen = { GOALKEEPER: [], DEFENDER: [], MIDFIELDER: [], FORWARD: [] };
+  a.startelf.forEach(pid => reihen[SP(pid).position].push(pid));
+  const fehlt = a.startelf.filter(pid => ausfall(pid, n));
+  const wackelt = a.startelf.filter(pid => !ausfall(pid, n) && SpreeSim.voraussichtlich(z, pid, n) !== 'start');
+  const karte = pid => { const f = ausfall(pid, n); return `<div class="sp ${f ? 'ausfall' : ''} ${auswahl === pid ? 'sel' : ''} ${partner.has(pid) ? 'ok' : ''}" data-pid="${pid}" data-zieh>${f ? `<span class="marke-aus">${f.startsWith('weg') ? 'weg' : f === 'gesperrt' ? '🟥' : '🚑'}</span>` : ''}<img src="${foto(pid)}" alt=""><div class="n">${esc(SP(pid).kurz)}</div><div class="info">${esc(V(SP(pid).verein).kurz || '')}</div>${vs(pid, n, true)}</div>`; };
+  const bank = m.kader.filter(pid => !elf.has(pid)).sort((x, y) => 'GDMF'.indexOf(SP(x).position[0]) - 'GDMF'.indexOf(SP(y).position[0]));
+  const partner = auswahl ? partnerVon(a, auswahl) : new Set();
+  const wert = SpreeSim.kaderwert(welt, m.kader);
+  $('#haupt').innerHTML = `<div class="raster">
+    <div>${newsKarte()}${m.wechsel ? fensterKarte(n) : ''}</div>
+    <div class="mitte"><section class="karte">
+      <div class="zeile">${kopf(ich).replace('avw', 'avw gross')}<b>${esc(paket.manager[ich].name)}</b>
+        <select id="formation" aria-label="Formation">${welt.formationen.map(f => `<option value="${f}" ${f === a.formation ? 'selected' : ''}>${f.slice(1).split('').join('-')}</option>`).join('')}</select>
+        <span style="color:var(--leise);font-size:13px">Kaderwert ${mio(wert)} / ${mio(welt.obergrenze)}</span></div>
+      ${fehlt.length ? `<div class="hinweis" style="border-top:0;color:var(--rot);font-weight:700">⚠ ${fehlt.length} Spieler in deiner Startelf fallen aus: ${fehlt.map(p => esc(SP(p).kurz)).join(', ')}</div>` : ''}
+      ${wackelt.length ? `<div class="hinweis" style="border-top:0;color:var(--gelb);font-weight:700">⚠ Laut Vorschau nicht in der Startelf ihres Vereins: ${wackelt.map(p => esc(SP(p).kurz) + ' (' + VS_TEXT[SpreeSim.voraussichtlich(z, p, n)] + ')').join(', ')}</div>` : ''}
+      <div class="feld">${['GOALKEEPER', 'DEFENDER', 'MIDFIELDER', 'FORWARD'].map(p => `<div class="reihe">${reihen[p].map(karte).join('')}</div>`).join('')}</div>
+      <div class="hinweis" style="border-top:0">${auswahl ? `${esc(SP(auswahl).kurz)} gewählt – jetzt einen markierten Spieler antippen. Die Formation passt sich an.` : 'Spieler ziehen und auf einen anderen ablegen – oder nacheinander antippen. Auch über Positionen hinweg, solange eine erlaubte Formation herauskommt.'}</div>
+      <div class="bank">${bank.map(pid => { const f = ausfall(pid, n); return `<div class="bk ${f ? 'aus' : ''} ${partner.has(pid) ? 'ok' : ''} ${auswahl === pid ? 'sel' : ''}" data-pid="${pid}" data-zieh><img src="${foto(pid)}" alt=""><span class="pos">${POS[SP(pid).position]}</span>${esc(SP(pid).kurz)} ${vs(pid, n)}</div>`; }).join('')}</div>
+      <div class="hinweis">Status = voraussichtliche Aufstellung der Bundesligisten (wie die kicker-Vorschau). „Ø“ = echter kicker-Schnitt je Einsatz: zu Saisonbeginn aus der Vorsaison (VS), danach aus dieser Saison (in Klammern die Spiele); neue Spieler haben noch keinen Schnitt. „≈“ = erwartete Punkte am nächsten Spieltag laut Rechenmaschine – berücksichtigt Einsatzchance, Form, Stärke des Vereins und Joker-Chancen. Beim Anpfiff ändert sich noch etwa jeder zwanzigste Startelfplatz. Nur deine Startelf zählt, von der Bank wird nicht eingewechselt.</div>
+    </section></div>
+    <div>${spreeligaKarte(false)}</div></div>`;
+  ziehbar(a);
+  $('#formation').onchange = e => {
+    const alt = SpreeSim.autoAufstellung({ ...welt, formationen: [e.target.value] }, z, m.kader, n);
+    if (alt) m.aufstellung = alt; else alert('Für diese Formation fehlen Spieler.');
+    auswahl = null; vorSeite();
+  };
+  $('#auto').onclick = () => { m.aufstellung = SpreeSim.autoAufstellung(welt, z, m.kader, n); auswahl = null; vorSeite(); };
+  if (!document.querySelector('.raeume')) raumleiste();
+  $('#anpfiff').onclick = anpfiff;
+  if (m.wechsel) fensterAktionen(n);
+}
+
+// ---------------------------------------------------------------- Aufstellung tauschen
+function tauschErgebnis(a, x, y) {
+  const elf = a.startelf; let s, b;
+  if (elf.includes(x) && !elf.includes(y)) { s = x; b = y; }
+  else if (elf.includes(y) && !elf.includes(x)) { s = y; b = x; }
+  else return { fehler: 'Getauscht wird immer ein Spieler der Startelf gegen einen von der Bank.' };
+  if ((SP(s).position === 'GOALKEEPER') !== (SP(b).position === 'GOALKEEPER')) return { fehler: 'Torhüter nur gegen Torhüter.' };
+  const neu = elf.map(p => p === s ? b : p);
+  const c = pos => neu.filter(q => SP(q).position === pos).length;
+  const f = '1' + c('DEFENDER') + c('MIDFIELDER') + c('FORWARD');
+  if (!welt.formationen.includes(f)) return { fehler: `Formation ${f.slice(1).split('').join('-')} ist nicht erlaubt.` };
+  return { startelf: neu, formation: f };
+}
+function partnerVon(a, pid) { return new Set(mein().kader.filter(q => q !== pid && !tauschErgebnis(a, pid, q).fehler)); }
+function meldung(text) {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = text; document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+function fuehreTausch(a, x, y) {
+  const r = tauschErgebnis(a, x, y);
+  if (r.fehler) { meldung(r.fehler); auswahl = null; return vorSeite(); }
+  a.startelf = r.startelf; a.formation = r.formation; auswahl = null; vorSeite();
+}
+function tippe(a, pid) {
+  if (!auswahl) auswahl = pid;
+  else if (auswahl === pid) auswahl = null;
+  else if (a.startelf.includes(auswahl) !== a.startelf.includes(pid)) return fuehreTausch(a, auswahl, pid);
+  else auswahl = pid;
+  vorSeite();
+}
+function ziehbar(a) {
+  document.querySelectorAll('[data-zieh]').forEach(el => el.addEventListener('pointerdown', e => {
+    if (e.button > 0) return;
+    const pid = el.dataset.pid, x0 = e.clientX, y0 = e.clientY;
+    let geist = null, ziel = null;
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    const move = ev => {
+      if (!geist && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8) {
+        geist = el.cloneNode(true); geist.classList.add('geist'); geist.style.width = el.offsetWidth + 'px';
+        document.body.appendChild(geist);
+        const p = partnerVon(a, pid);
+        document.querySelectorAll('[data-zieh]').forEach(q => q.classList.toggle('ok', p.has(q.dataset.pid)));
+      }
+      if (geist) {
+        geist.style.left = (ev.clientX - el.offsetWidth / 2) + 'px'; geist.style.top = (ev.clientY - el.offsetHeight / 2) + 'px';
+        const t = document.elementFromPoint(ev.clientX, ev.clientY), tz = t && t.closest('[data-zieh]');
+        if (ziel && ziel !== tz) ziel.classList.remove('ziel');
+        ziel = tz && tz !== el ? tz : null; if (ziel) ziel.classList.add('ziel');
+      }
+    };
+    const ende = () => {
+      el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', ende); el.removeEventListener('pointercancel', ende);
+      if (geist) { geist.remove(); if (ziel) fuehreTausch(a, pid, ziel.dataset.pid); else { auswahl = null; vorSeite(); } }
+      else tippe(a, pid);
+    };
+    el.addEventListener('pointermove', move); el.addEventListener('pointerup', ende); el.addEventListener('pointercancel', ende);
+  }));
+}
+
+function fensterKarte(n) {
+  const m = mein();
+  const k = wechselRaus ? SpreeSim.wechselKandidaten(welt, z, m, wechselRaus, n).slice(0, 12) : [];
+  const frei = welt.obergrenze - SpreeSim.kaderwert(welt, m.kader);
+  return `<section class="karte fenster"><h3><span>🪟 Sonderfenster</span><span>1 Wechsel</span></h3>
+    <div style="padding:10px 14px"><label>Abgabe<br><select id="raus" style="width:100%"><option value="">– Spieler wählen –</option>${m.kader.map(pid => {
+      const f = ausfall(pid, n); return `<option value="${pid}" ${pid === wechselRaus ? 'selected' : ''}>${POS[SP(pid).position]} · ${esc(SP(pid).name)} · ${mio(SP(pid).marktwert || 0)}${f ? ' · ' + f : ''}</option>`; }).join('')}</select></label>
+      <div style="font-size:12px;color:var(--leise);margin-top:6px">Frei bis zur Obergrenze: ${mio(frei)}${wechselRaus ? ' + ' + mio(SP(wechselRaus).marktwert || 0) : ''}</div></div>
+    ${k.map(s => `<div class="kand ${s.pid === wechselRein ? 'gewaehlt' : ''}" data-pid="${s.pid}"><img src="${foto(s.pid)}" alt=""><div><b>${esc(SP(s.pid).name)}</b><br><small style="color:var(--leise)">${esc(V(s.verein).kurz)} · ${mio(SP(s.pid).marktwert || 0)}</small></div><span class="z">${Math.round(SpreeSim.erwartung(welt, z, s.pid, n) * 10) / 10} P/ST</span></div>`).join('')}
+    ${wechselRaus ? `<div style="padding:10px 14px"><button class="haupt" id="tausch" ${wechselRein ? '' : 'disabled'} style="width:100%">Wechsel bestätigen</button></div>` : ''}
+    <div class="hinweis">„P/ST“ = erwartete Punkte je Spieltag laut Rechenmaschine.</div></section>`;
+}
+function fensterAktionen(n) {
+  $('#raus').onchange = e => { wechselRaus = e.target.value || null; wechselRein = null; vorSeite(); };
+  document.querySelectorAll('.kand').forEach(e => e.onclick = () => { wechselRein = e.dataset.pid; vorSeite(); });
+  const t = $('#tausch'); if (t) t.onclick = () => {
+    const fehler = SpreeSim.wechsle(welt, z, mein(), wechselRaus, wechselRein);
+    if (fehler) alert(fehler); wechselRaus = wechselRein = null; vorSeite();
+  };
+}
+
+// ---------------------------------------------------------------- Konferenz (live)
+let live = null;
+function anpfiff() {
+  const m = mein();
+  const fehlt = m.aufstellung.startelf.filter(pid => ausfall(pid, nr()));
+  if (fehlt.length && !confirm(`${fehlt.length} Spieler deiner Startelf fallen aus und holen 0 Punkte. Trotzdem anpfeifen?`)) return;
+  const st = SpreeSim.spieltag(welt, z);
+  live = { st, min: 0, gezeigt: 0 };
+  zeige('live');
+}
+function liveSeite() {
+  const st = live.st;
+  $('#titel').innerHTML = `<small>Konferenz</small>${st.nr}. Spieltag`;
+  $('#aktion').innerHTML = `<span class="uhr" id="uhr">0'</span><button id="pause" aria-label="Pause">⏸</button><button id="t1" aria-label="normal">▶</button><button id="t2" aria-label="schnell">▶▶</button><button class="haupt" id="sofort">Abpfiff</button>`;
+  const meine = new Set(st.manager[ich].startelf);
+  $('#haupt').innerHTML = `<div class="raster" style="grid-template-columns:minmax(420px,1.7fr) minmax(300px,1fr)">
+    <div><div class="buehne" style="width:100%"><img class="bg" src="${GRAFIK}wohnzimmer.webp" alt="">
+      <div class="tv"><div class="leiste"><span>SPREELIGA · KONFERENZ</span><b id="tvuhr">0'</b></div><div class="zeilen" id="tvzeilen"><div>Anpfiff in allen ${st.spiele.length} Stadien!</div></div><div class="fuss" id="tvfuss">${st.nr}. Spieltag · ${st.spiele.length} Spiele · deine Spieler in Gelb</div></div></div>
+    <section class="karte" style="margin-top:16px"><h3><span>Ticker</span><span>deine Spieler markiert</span></h3><div class="ticker" id="ticker"></div></section></div>
+    <section class="karte"><h3><span>Bundesliga live</span><span>${st.spiele.length} Spiele</span></h3>${st.spiele.map((g, i) => `
+      <div class="spiel"><div class="h">${esc(V(g.heim).kurz)} <img class="wappen" src="${V(g.heim).wappen || ''}" alt="" style="margin-left:8px"></div>
+      <div class="erg" id="e${i}">0:0</div><div><img class="wappen" src="${V(g.gast).wappen || ''}" alt="" style="margin-right:8px">${esc(V(g.gast).kurz)}</div></div>`).join('')}</section></div>`;
+  const alle = st.spiele.flatMap((g, i) => g.ereignisse.map(e => ({ ...e, i, g }))).filter(e => !(e.art === 'karte' && e.karte === 'gelb' && !meine.has(e.pid)));
+  const stand = st.spiele.map(() => [0, 0]);
+  const text = e => {
+    const n = pid => esc(SP(pid).kurz), vereinVon = s => esc(V(s === 0 ? e.g.heim : e.g.gast).kurz);
+    if (e.art === 'tor') return e.eigentor ? `⚽ Eigentor – ${vereinVon(e.seite)} profitiert` : `⚽ <b>${n(e.pid)}</b> (${vereinVon(e.seite)})${e.vorlage ? ` · Vorlage ${n(e.vorlage)}` : ''}`;
+    if (e.art === 'karte') return `${e.karte === 'rot' ? '🟥 Rot' : e.karte === 'gelbrot' ? '🟨🟥 Gelb-Rot' : '🟨 Gelb'} für ${n(e.pid)} (${vereinVon(e.seite)})`;
+    return `🚑 ${n(e.pid)} (${vereinVon(e.seite)}) muss verletzt raus`;
+  };
+  const schritt = () => {
+    live.min = Math.min(94, live.min + 1);
+    $('#uhr').textContent = $('#tvuhr').textContent = live.min > 90 ? `90+${live.min - 90}'` : live.min + "'";
+    while (live.gezeigt < alle.length && alle.sort((a, b) => a.min - b.min)[live.gezeigt].min <= live.min) {
+      const e = alle[live.gezeigt++];
+      if (e.art === 'tor') { stand[e.i][e.seite]++; const el = $('#e' + e.i); el.textContent = stand[e.i].join(':'); el.classList.add('blitz'); setTimeout(() => el.classList.remove('blitz'), 900); }
+      const mein = [e.pid, e.vorlage].some(p => p && meine.has(p));
+      const tv = $('#tvzeilen'); tv.insertAdjacentHTML('afterbegin', `<div class="${mein ? 'mein' : ''}"><span>${e.min > 90 ? '90+' : e.min + "'"} ${text(e).replace(/<[^>]+>/g, '').replace(/ · Vorlage .*/, '').replace(' muss verletzt raus', ' verletzt')}</span><em>${esc(V(e.g.heim).kurz)} ${stand[e.i].join(':')} ${esc(V(e.g.gast).kurz)}</em></div>`); while (tv.children.length > 6) tv.lastElementChild.remove();
+      $('#ticker').insertAdjacentHTML('afterbegin', `<div class="tk ${mein ? 'mein' : ''}"><span class="m">${e.min > 90 ? '90+' : e.min + "'"}</span><span>${text(e)}<br><small style="color:var(--leise)">${esc(V(e.g.heim).kurz)} – ${esc(V(e.g.gast).kurz)} ${stand[e.i].join(':')}</small></span></div>`);
+    }
+    if (live.min >= 94) { clearInterval(uhr); uhr = null; setTimeout(() => zeige('nach'), 900); }
+  };
+  const starte = ms => { if (uhr) clearInterval(uhr); uhr = setInterval(schritt, ms); };
+  $('#t1').onclick = () => starte(330); $('#t2').onclick = () => starte(110);
+  $('#pause').onclick = () => { if (uhr) { clearInterval(uhr); uhr = null; } else starte(OPT.tempo); };
+  $('#sofort').onclick = () => { if (uhr) clearInterval(uhr); uhr = null; zeige('nach'); };
+  starte(OPT.tempo);   // eine Spielminute ≈ ⅓ Sekunde → 90 Minuten in gut 30 Sekunden
+}
+
+// ---------------------------------------------------------------- Nach dem Spieltag
+function nachSeite() {
+  const st = z.spieltage[z.spieltage.length - 1], m = st.manager[ich];
+  chatNach(st);
+  const letzter = z.nr >= z.ende;
+  $('#titel').innerHTML = `<small>Ergebnisse</small>${st.nr}. Spieltag`;
+  $('#aktion').innerHTML = letzter ? `<button class="haupt" id="weiter">Saisonabschluss</button>`
+    : `<button id="rest">Rest der Saison simulieren</button><button class="haupt" id="weiter">Weiter zum ${st.nr + 1}. Spieltag</button>`;
+  const reihen = { GOALKEEPER: [], DEFENDER: [], MIDFIELDER: [], FORWARD: [] };
+  m.startelf.forEach(pid => reihen[SP(pid).position].push(pid));
+  const karte = pid => {
+    const x = st.spieler[pid] || { punkte: 0 }, info = [];
+    info.push(x.note != null ? 'Note ' + String(x.note).replace('.', ',') : ausfall(pid, st.nr) || (x.status === 'BENCH' ? 'Bank' : 'kein Einsatz'));
+    if (x.tore) info.push('⚽'.repeat(x.tore)); if (x.assists) info.push('🅰'.repeat(x.assists)); if (x.mvp) info.push('★'); if (x.zuNull) info.push('🧤'); if (x.karte === 'gelbrot') info.push('🟨🟥 −3'); if (x.karte === 'rot') info.push('🟥 −6'); if (x.gelb) info.push('🟨');
+    return `<div class="sp ${x.note == null ? 'ausfall' : ''}"><span class="p ${x.punkte < 0 ? 'minus' : ''}">${x.punkte}</span><img src="${foto(pid)}" alt=""><div class="n">${esc(SP(pid).kurz)}</div><div class="info">${info.join(' ')}</div></div>`;
+  };
+  const rang = rangliste().find(x => x.m.kurz === ich).rang;
+  $('#haupt').innerHTML = `<div class="raster">
+    <div>${spreeligaKarte(true)}</div>
+    <div class="mitte"><section class="karte"><div class="zeile">${kopf(ich).replace('avw', 'avw gross')}<b>${esc(paket.manager[ich].name)}</b><span style="color:var(--leise)">Platz ${rang} · ${m.formation.slice(1).split('').join('-')}</span><span class="gross">${m.punkte} Pkt</span></div>
+      <div class="feld">${['GOALKEEPER', 'DEFENDER', 'MIDFIELDER', 'FORWARD'].map(p => `<div class="reihe">${reihen[p].map(karte).join('')}</div>`).join('')}</div></section>
+      <section class="karte"><h3><span>Ergebnisse</span><span>Torschützen</span></h3>${st.spiele.map(g => `<div class="spiel"><div class="h">${esc(V(g.heim).kurz)} <img class="wappen" src="${V(g.heim).wappen || ''}" alt="" style="margin-left:8px"></div><div class="erg">${g.tore.join(':')}</div><div><img class="wappen" src="${V(g.gast).wappen || ''}" alt="" style="margin-right:8px">${esc(V(g.gast).kurz)}</div>
+        <div class="tore">${g.ereignisse.filter(e => e.art === 'tor').map(e => `${e.min > 90 ? '90+' : e.min + "'"} ${e.eigentor ? 'ET' : esc(SP(e.pid).kurz)}`).join(' · ') || 'keine Tore'}</div></div>`).join('')}</section></div>
+    <div><section class="karte"><h3><span>Schlagzeilen</span><span>${st.nr}. Spieltag</span></h3>${(st.schlagzeilen || []).slice(0, 8).map(h =>
+      `<div class="news ${h.pid && mein().kader.includes(h.pid) ? 'mein' : ''}"><span class="ic">📰</span><div>${esc(h.text)}</div></div>`).join('')}</section>${tabelleKarte()}</div></div>`;
+  $('#weiter').onclick = () => { if (letzter) return zeige('ende'); SpreeSim.vorbereiten(welt, z); wechselRaus = wechselRein = null; chatVor(); zeige('buero'); };
+  const r = $('#rest'); if (r) r.onclick = () => {
+    while (z.nr < z.ende) { SpreeSim.vorbereiten(welt, z); const mm = mein(); mm.aufstellung = SpreeSim.autoAufstellung(welt, z, mm.kader, z.nr + 1); SpreeSim.spieltag(welt, z); }
+    zeige('ende');
+  };
+}
+
+// ---------------------------------------------------------------- Saisonende
+function endSeite() {
+  const t = Object.values(z.tabelle).sort((a, b) => b.pkt - a.pkt || (b.tf - b.tg) - (a.tf - a.tg));
+  const tore = {}; for (const st of z.spieltage) for (const [pid, x] of Object.entries(st.spieler)) if (x.tore) tore[pid] = (tore[pid] || 0) + x.tore;
+  const tj = Object.entries(tore).sort((a, b) => b[1] - a[1])[0];
+  const r = rangliste(), sieger = r[0].m;
+  $('#titel').innerHTML = `<small>Saisonabschluss</small>Startwert „${esc(z.startwert)}“`;
+  $('#aktion').innerHTML = `<button id="tro">🏆 Trophäenraum</button><button class="haupt" id="neu">Neue Saison</button>`;
+  $('#tro').onclick = () => { trophaeenVon = ich; zeige('trophaeen'); };
+  pokalMerken(sieger.kurz, r[r.length - 1].m.kurz, sieger.gesamt);
+  $('#haupt').innerHTML = `<div class="leer" style="max-width:none"><div style="display:flex;justify-content:center;gap:40px;flex-wrap:wrap;margin-bottom:20px">
+      <div><span class="avw" style="width:120px;height:120px"><img src="${paket.manager[sieger.kurz].avatar}" alt=""></span><h2>🏆 ${esc(paket.manager[sieger.kurz].name)}</h2><p>Sommerpausen-Pokal · ${sieger.gesamt} Punkte</p></div>
+      <div><img src="${V(t[0].id).wappen}" alt="" style="width:120px;height:120px;object-fit:contain"><h2>${esc(V(t[0].id).name)}</h2><p>Deutscher Meister · ${t[0].pkt} Punkte</p></div>
+      <div><img src="${foto(tj[0])}" alt="" style="width:120px;height:120px;border-radius:50%;object-fit:cover;background:#fff"><h2>${esc(SP(tj[0]).name)}</h2><p>Torschützenkönig · ${tj[1]} Tore</p></div></div></div>
+    <div class="raster" style="grid-template-columns:1fr 1fr"><div>${spreeligaKarte(false)}</div><div>${tabelleKarte()}</div></div>`;
+  $('#neu').onclick = () => { spielAktiv = false; titelOffen = true; zeige('titel'); };
+}
+
+// ---------------------------------------------------------------- Räume
+const GRAFIK = 'grafik/';
+function modal(html) {
+  const d = document.createElement('div'); d.className = 'modal';
+  d.innerHTML = `<section class="karte"><button class="zu" aria-label="schließen">✕</button>${html}</section>`;
+  d.onclick = e => { if (e.target === d || e.target.closest('.zu')) d.remove(); };
+  document.body.appendChild(d);
+}
+// Büro: tippbare Stellen in Prozent der Bildfläche (Bild 4:3)
+const BUERO_HS = [
+  { id: 'tuer', name: 'Trophäenraum', x: 0.5, y: 5, w: 13.5, h: 62 },
+  { id: 'kalender', name: 'Nächster Spieltag', x: 27, y: 6.5, w: 22, h: 27 },
+  { id: 'pinnwand', name: 'Spreeliga-Tabelle', x: 50.5, y: 10, w: 20.5, h: 26 },
+  { id: 'tv', name: 'Konferenz', x: 71, y: 27.5, w: 12.5, h: 14.5 },
+  { id: 'fenster', name: 'Bundesliga-Tabelle', x: 84, y: 1, w: 16, h: 40 },
+  { id: 'telefon', name: 'Telefon', x: 15, y: 52, w: 18, h: 12.5, oben: true },
+  { id: 'laptop', name: 'Taktik & Aufstellung', x: 40, y: 41, w: 19.5, h: 22, oben: true },
+  { id: 'handy', name: 'Spreeliga-Chat', x: 65.5, y: 57, w: 7.5, h: 6.5 },
+  { id: 'zeitung', name: 'Schlagzeilen', x: 71.5, y: 51, w: 21, h: 12.5 },
+];
+function bueroSeite() {
+  const n = nr(), rang = rangliste().find(x => x.m.kurz === ich).rang, m = mein();
+  const letzte = z.spieltage[z.spieltage.length - 1];
+  $('#titel').innerHTML = `<small>${esc(paket.manager[ich].name)}</small>Büro`;
+  $('#aktion').innerHTML = z.nr >= z.ende ? `<button class="haupt" id="weiter">Saisonabschluss</button>` : `<button class="haupt" id="weiter">Zum ${n}. Spieltag ▶</button>`;
+  $('#weiter').onclick = () => zeige(z.nr >= z.ende ? 'ende' : 'vor');
+  const anzSchlag = letzte ? (letzte.schlagzeilen || []).length : 0;
+  $('#haupt').innerHTML = `<div class="buehne" id="buehne">
+    <img class="bg" src="${GRAFIK}buero.webp" alt=""><img class="bg nacht" src="${GRAFIK}buero-nacht.webp" alt="">
+    <div class="ov kal" data-fs="1.25" style="left:32%;top:15.5%;width:12%;height:12%">${z.nr >= z.ende ? '<b>🏁</b>Saisonende' : `<b>${n}</b>Spieltag`}</div>
+    <div class="ov lap" data-fs="1.35" style="left:44.8%;top:43%;width:12.6%;height:12%"><span>${kopf(ich)}</span><b>Platz ${rang}</b><span>${m.gesamt} Pkt</span></div>
+    ${anzSchlag ? `<span class="badge" style="left:84.5%;top:52.5%">${anzSchlag}</span>` : ''}
+    ${chatUngelesen() ? `<span class="badge" style="left:68.2%;top:55.2%;background:#25a35a">${chatUngelesen()}</span>` : ''}
+    ${BUERO_HS.map(h => `<button class="hs${h.oben ? ' oben' : ''}${h.x < 8 ? ' links' : h.x + h.w > 92 ? ' rechts' : ''}" data-hs="${h.id}" data-name="${h.name}" aria-label="${h.name}" style="left:${h.x}%;top:${h.y}%;width:${h.w}%;height:${h.h}%"></button>`).join('')}
+  </div>`;
+  const AKTION = {
+    tuer: () => { trophaeenVon = ich; zeige('trophaeen'); },
+    kalender: () => zeige(z.nr >= z.ende ? 'ende' : 'vor'),
+    laptop: () => zeige(z.nr >= z.ende ? 'ende' : 'kabine'),
+    tv: () => z.nr >= z.ende ? zeige('ende') : (meldung('Die Konferenz startet mit dem Anpfiff – erst aufstellen.'), setTimeout(() => zeige('vor'), 900)),
+    pinnwand: () => modal(spreeligaKarte(!!letzte)),
+    fenster: () => modal(tabelleKarte()),
+    zeitung: () => letzte ? modal(`<h3><span>Schlagzeilen</span><span>${letzte.nr}. Spieltag</span></h3>${z.interviews && z.interviews[letzte.nr] ? `<div class="news mein"><span class="ic">🎙</span><div><b>Monolog:</b> „${esc(z.interviews[letzte.nr].antwort)}“<small>${esc(paket.manager[ich].name)} im Studio</small></div></div>` : ''}${(letzte.schlagzeilen || []).map(h => `<div class="news ${h.pid && m.kader.includes(h.pid) ? 'mein' : ''}"><span class="ic">📰</span><div>${esc(h.text)}</div></div>`).join('') || '<div class="news">Keine Schlagzeilen.</div>'}`) : meldung('Noch keine Zeitung – die Saison hat noch nicht begonnen.'),
+    handy: () => zeige('chat'),
+    telefon: () => meldung('☎️ Niemand ruft an. Noch nicht.'),
+  };
+  document.querySelectorAll('[data-hs]').forEach(b => b.onclick = () => AKTION[b.dataset.hs]());
+}
+
+// Titel: echte Meisterschaften (regeln\titel.json im Ligapaket) + ab 2026/27 aus den Daten
+function meistertitel(k) {
+  const l = ((paket.titel && paket.titel.meister) || []).filter(t => t.kurz === k).map(t => ({ saison: t.saison, punkte: t.punkte, geteilt: t.geteiltMit }));
+  for (const [jahr, sts] of Object.entries(paket.manager[k].spreeliga || {})) {
+    const saison = `${jahr}/${String(+jahr + 1).slice(2)}`;
+    if (+jahr >= 2026 && sts['34'] && sts['34'].rangSaison === 1 && !l.some(t => t.saison === saison)) l.push({ saison, punkte: sts['34'].gesamt });
+  }
+  return l.sort((a, b) => a.saison.localeCompare(b.saison));
+}
+function spieltagssiege(k) {
+  let s = 0;
+  for (const [jahr, sts] of Object.entries(paket.manager[k].spreeliga || {})) for (const [st, v] of Object.entries(sts)) if (v.rangST === 1)
+    s += 1 / Object.values(paket.manager).filter(m => m.spreeliga && m.spreeliga[jahr] && m.spreeliga[jahr][st] && m.spreeliga[jahr][st].rangST === 1).length;
+  return Math.round(s * 2) / 2;
+}
+// Rote Laternen: Letzter der Saison (regeln\titel.json), ab 2026/27 aus den Daten
+function rotelaternen(k) {
+  const l = ((paket.titel && paket.titel.laternen) || []).filter(t => t.kurz === k).map(t => ({ saison: t.saison, punkte: t.punkte, geteilt: t.geteiltMit }));
+  const jahre = new Set(Object.values(paket.manager).flatMap(M => Object.keys(M.spreeliga || {})));
+  for (const jahr of jahre) {
+    if (+jahr < 2026) continue;
+    const end = Object.values(paket.manager).map(M => M.spreeliga && M.spreeliga[jahr] && M.spreeliga[jahr]['34']).filter(Boolean);
+    const mein = paket.manager[k].spreeliga && paket.manager[k].spreeliga[jahr] && paket.manager[k].spreeliga[jahr]['34'];
+    const saison = `${jahr}/${String(+jahr + 1).slice(2)}`;
+    if (mein && mein.rangSaison === Math.max(...end.map(e => e.rangSaison)) && !l.some(t => t.saison === saison)) l.push({ saison, punkte: mein.gesamt });
+  }
+  return l.sort((a, b) => a.saison.localeCompare(b.saison));
+}
+// Plätze im abgewrackten Regal: [x, Oberkante Brett] – Mittelbrett, unteres Brett, oben drauf
+const LATERNE_PLATZ = [[91.6, 59.2], [96.3, 59.2], [91.6, 73.4], [96.3, 73.4], [90.2, 44.4], [95.4, 44.4]];
+// Sommerpausen-Pokale werden im Browser gemerkt (nur auf diesem Gerät)
+const POKAL_KEY = 'spreeliga-manager-pokale';
+function pokale() { try { return JSON.parse(localStorage.getItem(POKAL_KEY) || '[]'); } catch (e) { return []; } }
+function pokalMerken(sieger, letzter, punkte) {
+  if (!z || z.pokalGemerkt) return; z.pokalGemerkt = true;
+  try { const l = pokale(); l.push({ startwert: z.startwert, sieger, letzter, punkte, gespieltVon: ich, datum: new Date().toISOString().slice(0, 10) }); localStorage.setItem(POKAL_KEY, JSON.stringify(l)); } catch (e) { }
+}
+const kommaHalb = x => String(x).replace('.', ',');
+// Vitrine: 3 Fächer × 3 Böden; Mitte des Fachs (x) und Oberkante des Bodens (y) in Prozent
+const VITRINE_X = [31.8, 52.3, 73.6], VITRINE_Y = [27.2, 37.5, 47.6];
+function trophaeenSeite() {
+  const k = trophaeenVon || ich, M = paket.manager[k];
+  const titel = meistertitel(k), siege = spieltagssiege(k), pk = pokale();
+  const gew = pk.filter(p => p.sieger === k), lat = pk.filter(p => p.letzter === k);
+  $('#titel').innerHTML = `<small>Trophäenraum</small>${esc(M.name)}`;
+  $('#aktion').innerHTML = `<button id="raus">← Zurück</button>`;
+  $('#raus').onclick = () => zeige(zurueck || 'titel');
+  const proBoden = titel.length > 9 ? 6 : 3, h = titel.length > 9 ? 6.5 : 8;
+  const schalen = titel.map((t, i) => {
+    const boden = Math.floor(i / proBoden), fach = i % proBoden;
+    const x = proBoden === 3 ? VITRINE_X[fach] : 23.5 + fach * 10.2, y = VITRINE_Y[Math.min(boden, 2)];
+    return `<img class="trophy" data-info="Meister ${t.saison} · ${t.punkte.toLocaleString('de-DE')} Punkte${t.geteilt ? ' · geteilt mit ' + esc(t.geteilt.join(', ')) : ''}" src="${GRAFIK}schale.webp" alt="Meisterschale ${t.saison}" style="left:${x}%;top:${y - h - 0.2}%;height:${h}%">
+      <span class="schild" style="left:${x}%;top:${y + 0.4}%">${t.saison.slice(2)}${t.geteilt ? ' ½' : ''}</span>`;
+  }).join('');
+  const medaille = siege ? `<img class="trophy" data-info="${kommaHalb(siege)} Spieltagssiege seit 2020/21" src="${GRAFIK}medaille.webp" alt="Medaille" style="left:4.4%;top:21%;height:15%">
+      <span class="schild gross" style="left:4.6%;top:36.8%">× ${kommaHalb(siege)}</span>` : '';
+  const podest = gew.length
+    ? `<img class="trophy" data-info="Sommerpausen-Pokal: ${gew.map(p => `„${esc(p.startwert)}“ (${p.punkte} Pkt)`).join(', ')}" src="${GRAFIK}pokal.webp" alt="Sommerpausen-Pokal" style="left:52.3%;top:49.6%;height:13.4%">
+       <span class="schild gross" style="left:52.3%;top:76%">Sommerpausen-Pokal${gew.length > 1 ? ' × ' + gew.length : ''}</span>`
+    : `<span class="schild matt" style="left:52.3%;top:76%">Pokal: noch frei</span>`;
+  // Kabinett des Schreckens: echte Rote Laternen (Letzter der Saison) + die aus dem Sommerpausen-Pokal
+  const alleLat = [...rotelaternen(k).map(t => ({ kurz: t.saison.slice(2), info: `Rote Laterne ${t.saison} · Letzter mit ${t.punkte.toLocaleString('de-DE')} Punkten${t.geteilt ? ' · geteilt mit ' + t.geteilt.join(', ') : ''}` })),
+    ...lat.map(p => ({ kurz: 'Pokal', info: `Rote Laterne im Sommerpausen-Pokal „${p.startwert}“` }))];
+  const laterne = alleLat.slice(0, LATERNE_PLATZ.length).map((t, i) => { const [x, y] = LATERNE_PLATZ[i];
+    return `<img class="trophy" data-info="${esc(t.info)}" src="${GRAFIK}laterne.webp" alt="Rote Laterne" style="left:${x}%;top:${y - 11}%;height:11%">
+      <span class="schild klein" style="left:${x}%;top:${y + 0.2}%">${esc(t.kurz)}</span>`; }).join('')
+    + (alleLat.length > LATERNE_PLATZ.length ? `<span class="schild" style="left:93.5%;top:80%">insgesamt × ${alleLat.length}</span>` : '');
+  $('#haupt').innerHTML = `<div class="raumkopf">
+      <div class="wer">${Object.values(paket.manager).map(x => `<button data-k="${x.kurz}" class="${x.kurz === k ? 'an' : ''}" title="${esc(x.name)}" aria-label="${esc(x.name)}">${kopf(x.kurz)}</button>`).join('')}</div>
+      <div class="bilanz"><b>${titel.length}</b> ${titel.length === 1 ? 'Meistertitel' : 'Meistertitel'} · <b>${kommaHalb(siege)}</b> Spieltagssiege${rotelaternen(k).length ? ` · <b>${rotelaternen(k).length}</b> Rote Laterne${rotelaternen(k).length > 1 ? 'n' : ''}` : ''}${gew.length ? ` · <b>${gew.length}</b> Sommerpausen-Pokal` : ''}</div></div>
+    <div class="buehne mitkopf"><img class="bg" src="${GRAFIK}trophaeenraum.webp" alt="">${schalen}${medaille}${podest}${laterne}
+      ${titel.length ? '' : `<span class="schild matt" style="left:52.3%;top:30%">Hier ist noch viel Platz.</span>`}</div>`;
+  document.querySelectorAll('.raumkopf [data-k]').forEach(b => b.onclick = () => { trophaeenVon = b.dataset.k; trophaeenSeite(); raumleiste(); });
+  document.querySelectorAll('.trophy').forEach(t => t.onclick = () => meldung(t.dataset.info));
+}
+
+// ---------------------------------------------------------------- Kabine (Taktiktafel)
+const SPALTE = { GOALKEEPER: 37, DEFENDER: 47, MIDFIELDER: 59.5, FORWARD: 72 };
+function kabineSeite() {
+  const n = nr(), m = mein(), a = m.aufstellung;
+  $('#titel').innerHTML = `<small>Kabine</small>${n}. Spieltag`;
+  $('#aktion').innerHTML = `<button id="auto">Automatisch aufstellen</button><button id="bearb">Aufstellung ändern</button><button class="haupt" id="anpfiff">Anpfiff ▶</button>`;
+  const reihen = { GOALKEEPER: [], DEFENDER: [], MIDFIELDER: [], FORWARD: [] };
+  a.startelf.forEach(pid => reihen[SP(pid).position].push(pid));
+  let summe = 0;
+  const magnete = Object.entries(reihen).flatMap(([pos, ids]) => ids.map((pid, i) => {
+    const y = 16 + (i + 1) * (32 / (ids.length + 1)), f = ausfall(pid, n), v = SpreeSim.voraussichtlich(z, pid, n);
+    if (!f) summe += SpreeSim.erwartung(welt, z, pid, n);
+    const kl = [pos === 'GOALKEEPER' ? 'tw' : '', f ? 'aus' : v && v !== 'start' ? 'wackelt' : ''].join(' ');
+    return `<div class="magnet ${kl}" style="left:${SPALTE[pos]}%;top:${y}%"><i></i><div data-fs="1.1"><span>${esc(SP(pid).kurz)}</span><small>${f ? (f.startsWith('verletzt') ? '🚑' : f === 'gesperrt' ? '🟥' : 'weg') : v && v !== 'start' ? VS_TEXT[v] + '?' : '≈' + ep(pid, n)}</small></div></div>`;
+  })).join('');
+  const fehlt = a.startelf.filter(pid => ausfall(pid, n)).length, wackel = a.startelf.filter(pid => !ausfall(pid, n) && SpreeSim.voraussichtlich(z, pid, n) !== 'start').length;
+  $('#haupt').innerHTML = `<div class="buehne mitkopf"><img class="bg" src="${GRAFIK}kabine.webp" alt="">
+      <div class="kreide" data-fs="1.6" style="left:35.2%;top:13.6%">${a.formation.slice(1).split('').join('-')}</div>
+      <div class="kreide" data-fs="1.6" style="right:16.6%;top:46%">≈ ${Math.round(summe)} Pkt</div>
+      ${magnete}
+      ${fehlt || wackel ? `<div class="kreide" data-fs="1.25" style="left:35.2%;top:46.4%;color:#ffd9a0;max-width:22%">${fehlt ? fehlt + ' fallen aus' : ''}${fehlt && wackel ? ' · ' : ''}${wackel ? wackel + ' wackeln' : ''}</div>` : ''}
+      <button class="hs" data-name="Aufstellung ändern" style="left:33.5%;top:12%;width:51%;height:40%" id="tafel"></button>
+      <button class="hs oben rechts" data-name="Automatisch aufstellen" style="left:76%;top:70%;width:22%;height:28%" id="ball"></button>
+      <button class="hs links" data-name="Zurück ins Büro" style="left:23%;top:24%;width:6%;height:39%" id="tuer"></button>
+    </div>`;
+  const auto = () => { m.aufstellung = SpreeSim.autoAufstellung(welt, z, m.kader, n); auswahl = null; kabineSeite(); raumleiste(); meldung('Aufstellung neu sortiert.'); };
+  $('#auto').onclick = auto; $('#ball').onclick = auto;
+  $('#bearb').onclick = $('#tafel').onclick = () => zeige('vor');
+  $('#tuer').onclick = () => zeige('buero');
+  $('#anpfiff').onclick = anpfiff;
+}
+
+// ---------------------------------------------------------------- Monolog-Studio (Pressekonferenz)
+const zufall = (seed => () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; });
+const waehle = (l, r) => l[Math.floor(r() * l.length)];
+function lageNachSpieltag() {
+  const st = z.spieltage[z.spieltage.length - 1]; if (!st) return null;
+  const pkt = k => st.manager[k].punkte, alle = Object.keys(st.manager);
+  const rang = 1 + alle.filter(k => pkt(k) > pkt(ich)).length;
+  const sieger = alle.filter(k => k !== ich).sort((a, b) => pkt(b) - pkt(a))[0];
+  const elf = st.manager[ich].startelf.map(pid => ({ pid, p: (st.spieler[pid] || { punkte: 0 }).punkte }));
+  elf.sort((a, b) => b.p - a.p);
+  const fuehrer = rangliste().find(x => x.m.kurz !== ich).m.kurz, gesamt = rangliste().find(x => x.m.kurz === ich).rang;
+  const N = k => k;
+  return { st, rang, punkte: pkt(ich), sieger: N(sieger), fuehrer: N(fuehrer), gesamt, best: SP(elf[0].pid).kurz, bestP: elf[0].p, worst: SP(elf[elf.length - 1].pid).kurz, worstP: elf[elf.length - 1].p,
+    lage: rang === 1 ? 'sieg' : rang <= 4 ? 'gut' : rang <= 8 ? 'mittel' : 'schlecht' };
+}
+function interviewOffen() { const l = z && z.spieltage.length ? z.spieltage[z.spieltage.length - 1].nr : 0; return l > 0 && !(z.interviews && z.interviews[l]); }
+const FRAGEN = {
+  sieg: ['Tagessieg mit {p} Punkten! War das Können – oder einfach Glück?', '{p} Punkte, Platz 1 am Spieltag. Wer soll Sie jetzt noch stoppen?'],
+  gut: ['Platz {r} am Spieltag, {p} Punkte. Zufrieden?', 'Solide {p} Punkte. Reicht das, um oben dranzubleiben?'],
+  mittel: ['Nur Platz {r} am Spieltag. Was hat gefehlt?', '{p} Punkte – Mittelmaß. Ist das Ihr Anspruch?'],
+  schlecht: ['Platz {r}, nur {p} Punkte. Wie erklären Sie das?', 'Ein gebrauchter Tag: {p} Punkte. Haben Sie Ihre Elf noch im Griff?'],
+};
+const ANTWORTEN = {
+  sieg: [['Sticheln', 'Können natürlich. {sieger} darf sich gern Notizen machen.'], ['Bescheiden', 'Ein schöner Tag, mehr nicht. {best} hat uns getragen.'], ['Großspurig', 'Das war erst der Anfang. Die Schale ist schon reserviert.']],
+  gut: [['Sticheln', 'Wir sind dran. {fuehrer} sollte nicht zu ruhig schlafen.'], ['Bescheiden', 'Ordentlich. {best} mit {bp} Punkten, darauf bauen wir auf.'], ['Unzufrieden', 'Ohne die {wp} Punkte von {worst} wäre mehr drin gewesen.']],
+  mittel: [['Ausrede', 'Die Noten waren heute ein Witz. Fragen Sie mal {worst}.'], ['Bescheiden', 'Mund abputzen. Nächste Woche sieht das anders aus.'], ['Sticheln', '{sieger} hatte halt Glück. Das gleicht sich aus.']],
+  schlecht: [['Ausrede', 'Pech, Schiri, Wetter. Und {worst} sowieso.'], ['Selbstkritisch', 'Das geht auf meine Kappe. Ich habe falsch aufgestellt.'], ['Trotzig', 'Abgerechnet wird nach dem 34. Spieltag. Merken Sie sich das.']],
+};
+const fuelle = (t, L) => t.replace('{p}', L.punkte).replace('{r}', L.rang).replace('{sieger}', esc(L.sieger)).replace('{fuehrer}', esc(L.fuehrer)).replace('{best}', esc(L.best)).replace('{bp}', L.bestP).replace('{worst}', esc(L.worst)).replace('{wp}', L.worstP);
+function studioSeite() {
+  const L = lageNachSpieltag(); z.interviews = z.interviews || {};
+  const iv = L ? z.interviews[L.st.nr] : null;
+  $('#titel').innerHTML = `<small>Spreeliga Monolog</small>Studio`;
+  $('#aktion').innerHTML = '';
+  const r = L ? zufall(L.st.nr * 31 + L.punkte) : null;
+  const frage = L ? fuelle(waehle(FRAGEN[L.lage], r), L) : '';
+  $('#haupt').innerHTML = `<div class="buehne mitkopf"><img class="bg" src="${GRAFIK}studio.webp" alt="">
+      <div class="monolog-logo"><small>SPREELIGA</small><b>Mono<span>log</span></b></div>
+      ${iv ? `<div class="zitat" data-fs="1.9">„${esc(iv.antwort)}“<small>${esc(paket.manager[ich].name)} nach dem ${L.st.nr}. Spieltag</small></div>` : ''}
+      <div class="monitor" data-fs="1.05">${L ? `<b>${L.st.nr}. Spieltag</b>Platz ${L.rang} · ${L.punkte} Pkt<br>Gesamt: Platz ${L.gesamt}<br>Bester: ${esc(L.best)} (${L.bestP})<br>Tagessieg: ${esc(L.rang === 1 ? 'du' : L.sieger)}` : '<b>Noch kein Spieltag</b>Hier sprichst du nach jedem Spieltag in die Kamera.'}</div>
+      ${L && !iv ? `<div class="fragen"><p><small>Monolog fragt nach</small>${frage}</p><div class="wahl">${ANTWORTEN[L.lage].map(([ton, t], i) => `<button data-a="${i}"><em>${ton}</em>„${fuelle(t, L)}“</button>`).join('')}</div></div>` : ''}
+    </div>`;
+  document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+    const [ton, t] = ANTWORTEN[L.lage][+b.dataset.a];
+    z.interviews[L.st.nr] = { frage, ton, antwort: fuelle(t, L).replace(/&amp;/g, '&') };
+    chatMonolog(z.interviews[L.st.nr].antwort);
+    zeige('studio');
+  });
+}
+
+// ---------------------------------------------------------------- Archiv des Chronisten
+const SAISON = j => `${j}/${String(+j + 1).slice(2)}`;
+function chronikHtml() {
+  const l = (paket.titel && paket.titel.meister) || [];
+  return `<h3><span>Chronik</span><span>Meister seit 2005/06</span></h3><table>${l.slice().reverse().map(t => `<tr><td>${t.saison}</td><td>${t.kurz ? kopf(t.kurz) : '<span class="avw"></span>'}${esc(t.kurz ? paket.manager[t.kurz].name : t.name)}${t.geteiltMit ? ' <small style="color:var(--leise)">(geteilt)</small>' : ''}</td><td class="z st-p">${t.punkte.toLocaleString('de-DE')}</td></tr>`).join('')}</table>
+    <div class="hinweis">Quelle: Chronik/ewige Tabelle. Ab 2021/22 zählen Startelf und Einwechslung doppelt, ab 2025/26 auch Vorlagen – die Punktzahlen sind darum nur innerhalb einer Ära vergleichbar.</div>`;
+}
+function rekordeHtml() {
+  const tage = [], saisons = [], siege = {};
+  for (const [k, M] of Object.entries(paket.manager)) for (const [j, sts] of Object.entries(M.spreeliga || {})) {
+    for (const [st, v] of Object.entries(sts)) tage.push({ k, j, st: +st, p: v.punkte });
+    if (sts['34']) saisons.push({ k, j, p: sts['34'].gesamt });
+  }
+  for (const [k, M] of Object.entries(paket.manager)) for (const [j, sts] of Object.entries(M.spreeliga || {})) for (const [st, v] of Object.entries(sts)) if (v.rangST === 1) {
+    const n = Object.values(paket.manager).filter(x => x.spreeliga && x.spreeliga[j] && x.spreeliga[j][st] && x.spreeliga[j][st].rangST === 1).length;
+    siege[k + '|' + j] = (siege[k + '|' + j] || 0) + 1 / n;
+  }
+  const zeile = (k, wert, text) => `<tr><td>${kopf(k)}${esc(paket.manager[k].name)}</td><td>${text}</td><td class="z st-p">${wert}</td></tr>`;
+  const t5 = tage.sort((a, b) => b.p - a.p).slice(0, 5), s5 = saisons.sort((a, b) => b.p - a.p).slice(0, 5);
+  const g5 = Object.entries(siege).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const imSpiel = z ? z.spieltage.flatMap(st => Object.entries(st.manager).map(([k, v]) => ({ k, nr: st.nr, p: v.punkte }))).sort((a, b) => b.p - a.p).slice(0, 3) : [];
+  return `<h3><span>Rekorde</span><span>seit 2020/21</span></h3>
+    <div class="posk"><span>Beste Spieltage</span></div><table>${t5.map(x => zeile(x.k, x.p, `${SAISON(x.j)} · ${x.st}. ST`)).join('')}</table>
+    <div class="posk"><span>Beste Saisons</span></div><table>${s5.map(x => zeile(x.k, x.p.toLocaleString('de-DE'), SAISON(x.j))).join('')}</table>
+    <div class="posk"><span>Meiste Spieltagssiege in einer Saison</span></div><table>${g5.map(([kj, v]) => zeile(kj.split('|')[0], kommaHalb(Math.round(v * 2) / 2), SAISON(kj.split('|')[1]))).join('')}</table>
+    ${imSpiel.length ? `<div class="posk"><span>Sommerpausen-Pokal „${esc(z.startwert)}“ – beste Spieltage</span></div><table>${imSpiel.map(x => zeile(x.k, x.p, `${x.nr}. ST`)).join('')}</table>` : ''}`;
+}
+function geschichteHtml() {
+  const n = z ? Math.min(Math.max(nr(), 1), 34) : 1 + Math.floor(Math.random() * 34);
+  const jahre = [...new Set(Object.values(paket.manager).flatMap(M => Object.keys(M.spreeliga || {})))].filter(j => +j < 2026);
+  const kand = jahre.filter(j => Object.values(paket.manager).some(M => M.spreeliga && M.spreeliga[j] && M.spreeliga[j][n]));
+  if (!kand.length) return '<h3><span>Blick in die Geschichte</span></h3><div class="news">Für diesen Spieltag gibt es keine Daten.</div>';
+  const j = kand[Math.floor(Math.random() * kand.length)];
+  const l = Object.entries(paket.manager).filter(([, M]) => M.spreeliga && M.spreeliga[j] && M.spreeliga[j][n]).map(([k, M]) => ({ k, ...M.spreeliga[j][n] })).sort((a, b) => a.rangST - b.rangST);
+  return `<h3><span>Blick in die Geschichte</span><span>${n}. Spieltag ${SAISON(j)}</span></h3><table>${l.map(x => `<tr><td class="rang">${x.rangST}.</td><td>${kopf(x.k)}${esc(paket.manager[x.k].name)}</td><td class="z">${x.punkte}</td><td class="z st-p">${x.gesamt.toLocaleString('de-DE')}</td></tr>`).join('')}</table>
+    <div class="hinweis">Spieltagspunkte und Gesamtstand damals (nur Manager, die heute dabei sind). Nochmal tippen = andere Saison.</div>`;
+}
+function archivSeite() {
+  const l = (paket.titel && paket.titel.meister) || [], zuletzt = l[l.length - 1];
+  $('#titel').innerHTML = `<small>Archiv des Chronisten</small>Chronik`;
+  $('#aktion').innerHTML = z && gestartet ? '' : `<button id="raus">← Zurück</button>`;
+  $('#haupt').innerHTML = `<div class="buehne mitkopf"><img class="bg" src="${GRAFIK}archiv.webp" alt="">
+      <div class="seite" data-fs="1.15" style="left:35.8%;top:53.5%;width:12.4%;height:13%;transform:rotate(-5deg)"><b>Chronik der Spreeliga</b><span>seit 2005/06</span><span>${new Set(l.map(t => t.saison)).size} Spielzeiten</span></div>
+      <div class="seite" data-fs="1.2" style="left:50.5%;top:54%;width:17.5%;height:14%;transform:rotate(3deg)"><span>Zuletzt Meister</span><b>${zuletzt ? esc(zuletzt.kurz ? paket.manager[zuletzt.kurz].name : zuletzt.name) : ''}</b><span>${zuletzt ? zuletzt.saison + ' · ' + zuletzt.punkte.toLocaleString('de-DE') + ' Pkt' : ''}</span></div>
+      <button class="hs oben" data-name="Chronik: alle Meister" style="left:25%;top:52%;width:48%;height:22%" id="buch"></button>
+      <button class="hs links" data-name="Rekorde" style="left:0;top:0;width:28%;height:58%" id="regal"></button>
+      <button class="hs oben" data-name="Blick in die Geschichte" style="left:72.5%;top:68%;width:14.5%;height:11%" id="lupe"></button>
+      <button class="hs rechts" data-name="Rekorde" style="left:79%;top:0;width:21%;height:56%" id="regal2"></button>
+    </div>`;
+  const r = $('#raus'); if (r) r.onclick = () => zeige(zurueck || 'titel');
+  $('#buch').onclick = () => modal(chronikHtml());
+  $('#regal').onclick = $('#regal2').onclick = () => modal(rekordeHtml());
+  $('#lupe').onclick = () => modal(geschichteHtml());
+}
+
+// ---------------------------------------------------------------- Stammkneipe
+function geruechte() {
+  const r = zufall(nr() * 17 + 3), l = [], N = k => k;
+  const rl = rangliste(), erster = rl[0].m.kurz, letzter = rl[rl.length - 1].m.kurz;
+  const st = z.spieltage[z.spieltage.length - 1];
+  if (st) {
+    const pk = Object.entries(st.manager).sort((a, b) => b[1].punkte - a[1].punkte);
+    l.push(`${N(pk[0][0])} gibt heute angeblich eine Runde aus – ${pk[0][1].punkte} Punkte am ${st.nr}. Spieltag.`);
+    l.push(`${N(pk[pk.length - 1][0])} sitzt seit Stunden allein am Ecktisch. ${pk[pk.length - 1][1].punkte} Punkte, man lässt ihn lieber in Ruhe.`);
+    l.push(`Am Tresen erzählt man sich, ${N(erster)} lasse sich schon als Sommerpausen-Meister feiern.`);
+    l.push(`${N(letzter)} soll beim Wirt schon nach einer roten Laterne gefragt haben.`);
+  } else l.push('Noch ist nichts passiert. Der Wirt poliert Gläser und wartet auf den ersten Spieltag.');
+  const e = z.nachrichten[z.nachrichten.length - 1];
+  for (const n of (e ? e.news : [])) {
+    if (!n.pid) continue;
+    const bei = Object.entries(z.manager).filter(([k, m]) => k !== ich && m.kader.includes(n.pid)).map(([k]) => N(k));
+    if (!bei.length) continue;
+    if (n.art === 'verletzt') l.push(`Man hört, ${bei.slice(0, 2).join(' und ')} ${bei.length > 1 ? 'seien' : 'sei'} wegen ${SP(n.pid).kurz} untröstlich.`);
+    if (n.art === 'formkrise') l.push(`Gerücht: ${bei[0]} will ${SP(n.pid).kurz} schon gar nicht mehr aufstellen.`);
+    if (n.art === 'formhoch') l.push(`${bei[0]} prahlt am Stammtisch mit ${SP(n.pid).kurz}. Mal sehen, wie lange noch.`);
+    if (n.art === 'abgang') l.push(`${bei[0]} hat von ${SP(n.pid).kurz}s Abgang angeblich aus der Zeitung erfahren.`);
+  }
+  for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
+  return l.slice(0, 4);
+}
+const RAHMEN = [{ x: 70.3, y: 15.2, w: 8, h: 13.2 }, { x: 80.7, y: 25.9, w: 6.2, h: 10.6 }, { x: 72.9, y: 31.3, w: 5.4, h: 6.2 }, { x: 41.2, y: 27, w: 2.7, h: 7.8 }];
+function kneipeSeite() {
+  const l = ((paket.titel && paket.titel.meister) || []).filter(t => t.kurz).slice().reverse().slice(0, RAHMEN.length);
+  $('#titel').innerHTML = `<small>Stammkneipe</small>Zum letzten Spieltag`;
+  $('#aktion').innerHTML = '';
+  $('#haupt').innerHTML = `<div class="buehne mitkopf"><img class="bg" src="${GRAFIK}kneipe.webp" alt="">
+      ${l.map((t, i) => { const R = RAHMEN[i]; return `<div class="rahmen" style="left:${R.x}%;top:${R.y}%;width:${R.w}%;height:${R.h}%"><img src="${paket.manager[t.kurz].avatar || TRIKOT}" alt="">${i < 2 ? `<em>${t.saison}</em>` : ''}</div>`; }).join('')}
+      <button class="hs oben links" data-name="Gerüchteküche am Tresen" style="left:0;top:40%;width:48%;height:58%" id="tresen"></button>
+      <button class="hs" data-name="Galerie der Meister" style="left:69%;top:13%;width:19.5%;height:26%" id="galerie"></button>
+      <button class="hs rechts" data-name="Bundesliga-Tabelle" style="left:79.5%;top:4.5%;width:14.5%;height:17%" id="tv"></button>
+      <button class="hs" data-name="Dartscheibe" style="left:59%;top:21%;width:10.5%;height:18%" id="dart"></button>
+      <button class="hs oben rechts" data-name="Stammtisch-Tabelle" style="left:73%;top:50%;width:27%;height:32%" id="stamm"></button>
+    </div>`;
+  $('#tresen').onclick = () => modal(`<h3><span>Gerüchteküche</span><span>vor dem ${nr()}. Spieltag</span></h3>${geruechte().map(g => `<div class="news"><span class="ic">🍺</span><div>${esc(g)}</div></div>`).join('')}`);
+  $('#galerie').onclick = () => modal(chronikHtml());
+  $('#tv').onclick = () => modal(tabelleKarte());
+  $('#stamm').onclick = () => modal(spreeligaKarte(!!z.spieltage.length));
+  $('#dart').onclick = () => { const w = [180, 26, 3, 60, 41, 100, 1, 85][Math.floor(Math.random() * 8)]; meldung(w === 180 ? '🎯 180!!! Der ganze Laden jubelt.' : w < 10 ? `🎯 ${w}. Die Wand hat jetzt ein Loch mehr.` : `🎯 ${w} Punkte.`); };
+}
+
+// ---------------------------------------------------------------- Spreeliga-Chat
+const FARBE = { Gordon: '#1d6fd8', Oli: '#c2185b', Marco: '#d4a000', Schulle: '#2e7d32', Chris: '#7b3fb5', Sche: '#00838f', Nico: '#e65100', Tim: '#5d4037', Fabi: '#455a64', Mary: '#ad1457', Luki: '#558b2f' };
+const CH = () => paket.chat || { manager: {} };
+function chatStand() { z.chat = z.chat || { verlauf: [], gelesen: 0, these: 0, orakel: { tipps: 0, treffer: 0, tipp: null }, schalke: {}, fuehrer: null, uhr: 0 }; return z.chat; }
+function chatUngelesen() { if (!z || !paket || !paket.chat) return 0; const c = chatStand(); return c.verlauf.filter(m => m.von !== ich).length - c.gelesen; }
+const zr = () => Math.random();
+function chatName(k, schreiber) {
+  const P = CH().manager[schreiber]; const n = P && P.nennt && P.nennt[k];
+  return n && zr() < (P.nennt_anteil ?? 0.5) ? n : k;
+}
+function chatZeit(phase) {
+  const c = chatStand(); c.uhr += 3 + Math.floor(zr() * 25);
+  const basis = phase === 'vor' ? 9 * 60 : 17 * 60 + 25, t = basis + c.uhr;
+  return `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+}
+function aktiv(k) { const P = CH().manager[k]; if (!P || k === ich) return 0; const v = P.profil.aktivitaet_verlauf;
+  return v ? v.start + (v.ende - v.start) * Math.min(1, z.nr / 34) : (P.profil.wahrscheinlichkeit ?? 0.5); }
+// Baustein wählen, dessen Platzhalter alle gefüllt werden können
+function baustein(k, anlass, ctx) {
+  const P = CH().manager[k]; const l = P && P.bausteine && P.bausteine[anlass]; if (!l || !l.length) return null;
+  const fuell = t => t.replace(/\{(\w+)\}/g, (all, key) => ctx[key] == null || ctx[key] === '' ? '\u0000' : String(ctx[key]));
+  const c = chatStand(); c.zuletzt = c.zuletzt || [];
+  let ok = l.map((t, i) => ({ t: fuell(t), id: k + anlass + i })).filter(x => !x.t.includes('\u0000'));
+  if (!ok.length) return null;
+  const frisch = ok.filter(x => !c.zuletzt.includes(x.id));
+  if (frisch.length) ok = frisch; else if (ok.length === 1) return null; else ok = [ok.sort((x, y) => c.zuletzt.lastIndexOf(x.id) - c.zuletzt.lastIndexOf(y.id))[0]];
+  const w = ok[Math.floor(zr() * ok.length)]; c.zuletzt.push(w.id); if (c.zuletzt.length > 45) c.zuletzt.shift();
+  return w.t;
+}
+function poste(von, text, phase, extra) {
+  if (!text) return null; const m = { von, text, phase, st: phase === 'vor' ? nr() : z.nr, zeit: chatZeit(phase), reaktionen: [], ...extra };
+  chatStand().verlauf.push(m); return m;
+}
+function sag(k, anlass, ctx, phase, p = 1) { if (zr() > aktiv(k) * p * (OPT.chat || 1)) return null; return poste(k, baustein(k, anlass, { ...ctx, ich }), phase); }
+const profile = () => Object.keys(CH().manager).filter(k => k !== ich && paket.manager[k]);
+function reagieren(neue) {
+  for (const m of neue) for (const k of profile()) {
+    const r = CH().manager[k].reaktion; if (!r || k === m.von || m.reaktionen.length >= 2) continue;
+    if (zr() < r.anteil * 0.45) m.reaktionen.push({ von: k, emoji: r.emoji });
+  }
+}
+function managerLage(st, k) {
+  const pkt = x => st.manager[x].punkte, alle = Object.keys(st.manager);
+  const elf = st.manager[k].startelf.map(pid => ({ pid, p: (st.spieler[pid] || { punkte: 0 }).punkte })).sort((a, b) => b.p - a.p);
+  return { punkte: pkt(k), rang: 1 + alle.filter(x => pkt(x) > pkt(k)).length,
+    bester: SP(elf[0].pid).kurz, besterP: elf[0].p, schlechtester: SP(elf[elf.length - 1].pid).kurz, schlechtesterP: elf[elf.length - 1].p };
+}
+function ausfaelleVon(k, n) {
+  const m = z.manager[k]; const ids = (m.aufstellung && m.aufstellung.startelf) || m.kader;
+  const l = ids.filter(pid => SpreeSim.grund(z, pid, n)).map(pid => SP(pid).kurz);
+  return l.length ? l.slice(0, 3).join(', ') : null;
+}
+// vor dem Spieltag (nach dem Vorbereiten)
+function chatVor() {
+  if (!paket.chat) return;
+  const c = chatStand(), n = nr(); if (c.vorST === n || n > z.ende) return; c.vorST = n; c.uhr = 0;
+  const start = c.verlauf.length, rl = rangliste();
+  const basis = { st: n, fuehrer: rl[0].m.kurz, abstand: rl[0].m.gesamt - rl[1].m.gesamt };
+  // Orakel
+  if (ich !== 'Chris' && paket.manager.Chris) {
+    const kand = rl.slice(0, 7).map(x => x.m.kurz);
+    c.orakel.tipp = kand[Math.floor(zr() * kand.length)];
+    const v = CH().orakel.vorhersage; poste('Chris', v[Math.floor(zr() * v.length)].replace('{tipp}', c.orakel.tipp), 'vor', { orakel: true });
+  } else c.orakel.tipp = null;
+  // Verletzungen und Sperren im eigenen Kader
+  const e = z.nachrichten[z.nachrichten.length - 1];
+  for (const k of profile()) {
+    const neu = (e ? e.news : []).filter(x => x.pid && (x.art === 'verletzt' || x.art === 'gesperrt' || (x.art === 'abgang' && !hat(k, 'spieler_wechselt'))) && z.manager[k].kader.includes(x.pid));
+    if (neu.length) sag(k, 'verletzung_eigener_kader', { ...basis, spieler: SP(neu[0].pid).kurz }, 'vor', 0.7);
+  }
+  // Gordons These und Olis Antwort
+  if (profile().includes('Gordon') && zr() < aktiv('Gordon') * 0.45) {
+    const T = CH().manager.Gordon.thesen; let m;
+    if (zr() < 0.55) { c.these++; m = poste('Gordon', `Ich stelle mal These Nr. ${c.these} auf: ${T[(c.these - 1) % T.length].replace('{st}', z.nr)}`, 'vor'); }
+    else m = poste('Gordon', baustein('Gordon', 'vor_spieltag', { ...basis, ausfaelle: ausfaelleVon('Gordon', n), these: null, thesentext: null }), 'vor');
+    if (m && m.text.startsWith('Ich stelle') && profile().includes('Oli') && zr() < 0.6) {
+      const antwort = sag('Oli', 'antwort_these', { ...basis, these: c.these }, 'vor', 1.2);
+      if (antwort && zr() < 0.5) { sag('Gordon', 'nachsatz', basis, 'vor', 1.2); if (zr() < 0.4) { sag('Oli', 'aufregen', { ...basis, anderer: 'Gordon' }, 'vor', 1.3); sag('Oli', 'versoehnen', basis, 'vor', 1.3); } }
+    }
+  }
+  // Schalke-Alarm
+  const s04 = Object.keys(paket.vereine).find(id => paket.vereine[id].kurz === 'Schalke');
+  const alarmOk = !c.schalkeZuletzt || n - c.schalkeZuletzt >= 4;
+  if (s04 && profile().includes('Marco') && alarmOk) for (const [k, m] of Object.entries(z.manager).sort((a, b) => (b[0] === ich) - (a[0] === ich))) {
+    if (k === 'Marco' || c.schalke[k]) continue;
+    const s = m.kader.find(pid => SP(pid).verein === s04); if (!s) continue;
+    c.schalke[k] = true; if (k === ich || zr() < 0.5) { poste('Marco', baustein('Marco', 'schalker_im_kader', { anderer: k, spieler: SP(s).kurz }), 'vor'); c.schalkeZuletzt = n; break; }
+  }
+  for (const k of profile()) {
+    if (k === 'Gordon') continue;
+    if (k === 'Marco' && zr() < 0.3) { sag(k, 'lieblingsverein', basis, 'vor'); continue; }
+    if (zr() < 0.12) { sag(k, 'zwischendurch', { ...basis, ...zwischendurchKontext(k) }, 'vor'); continue; }
+    if (k === 'Oli' && zr() < 0.2) { const a = rl[1 + Math.floor(zr() * 4)].m.kurz; sag(k, 'prognose', { ...basis, anderer: chatName(a, k) }, 'vor'); continue; }
+    sag(k, 'vor_spieltag', { ...basis, ausfaelle: ausfaelleVon(k, n) }, 'vor', 0.35);
+  }
+  // Schulle wundert sich über viele Verletzte in der Liga
+  const verletzte = (e ? e.news : []).filter(x => x.art === 'verletzt');
+  if (verletzte.length >= 4 && profile().includes('Schulle')) sag('Schulle', 'ausfaelle_liga', { spieler: SP(verletzte[0].pid).kurz }, 'vor', 0.6);
+  chatVorExtra(n, basis, e);
+  reagieren(c.verlauf.slice(start));
+}
+// nach dem Spieltag
+function chatNach(st) {
+  if (!paket.chat) return; const c = chatStand(); if (c.nachST === st.nr) return; c.nachST = st.nr; c.uhr = 0;
+  const start = c.verlauf.length, pk = Object.entries(st.manager).sort((a, b) => b[1].punkte - a[1].punkte);
+  const top = pk[0][1].punkte, sieger = pk.filter(x => x[1].punkte === top).map(x => x[0]);
+  const rl = rangliste(), fuehrer = rl[0].m.kurz;
+  const siegeBisher = k => z.spieltage.filter(s => Math.max(...Object.values(s.manager).map(v => v.punkte)) === s.manager[k].punkte).length;
+  const reihenfolge = profile().sort(() => zr() - 0.5);
+  // eigene Bilanz
+  for (const k of reihenfolge) {
+    const L = managerLage(st, k), an = L.rang === 1 ? 'nach_tagessieg' : L.rang <= 4 ? 'nach_gut' : L.rang <= 8 ? 'nach_mittel' : 'nach_schlecht';
+    sag(k, an, { ...L, st: st.nr, fuehrer, ausfaelle: ausfaelleVon(k, st.nr), blockverein: blockVerein(k) }, 'nach', L.rang === 1 ? 1.2 : 0.75);
+  }
+  // Glückwunsch an den Tagessieger
+  let gw = 0;
+  for (const k of reihenfolge) {
+    if (sieger.includes(k) || gw >= 3) continue;
+    if (sag(k, 'glueckwunsch', { sieger: chatName(sieger[0], k), siegerPunkte: top, fuehrer: chatName(fuehrer, k) }, 'nach', 0.7)) gw++;
+  }
+  // Orakel
+  if (c.orakel.tipp || c.orakel.menschTipp) {
+    const tipp = c.orakel.tipp || c.orakel.menschTipp; c.orakel.tipps++; const richtig = sieger.includes(tipp); if (richtig) c.orakel.treffer++;
+    let r = 0; for (const k of reihenfolge) { if (r >= 2) break;
+      if (poste(k, zr() < 0.75 ? baustein(k, richtig ? 'orakel_richtig' : 'orakel_daneben', { tipp, treffer: c.orakel.treffer, tipps: c.orakel.tipps }) : null, 'nach')) r++; }
+    c.orakel.tipp = c.orakel.menschTipp = null;
+  }
+  // Tabellenführung
+  if (c.fuehrer && c.fuehrer !== fuehrer) {
+    if (profile().includes(fuehrer)) sag(fuehrer, 'fuehrung_uebernommen', {}, 'nach', 1.2);
+    if (profile().includes(c.fuehrer)) sag(c.fuehrer, 'fuehrung_verloren', {}, 'nach', 1.2);
+  }
+  c.fuehrer = fuehrer;
+  // Marco als Chronist, Schulle und die kicker-Noten
+  if (profile().includes('Marco') && zr() < 0.25) {
+    const t = baustein('Marco', 'chronik', { sieger: chatName(sieger[0], 'Marco'), anzahl: siegeBisher(sieger[0]) >= 2 ? siegeBisher(sieger[0]) : null });
+    if (t && !(t.includes('So wenig') && top >= 60)) poste('Marco', t, 'nach');
+  }
+  const mvp = Object.entries(st.spieler).find(([, x]) => x.mvp && x.note >= 2.5);
+  if (mvp && profile().includes('Schulle')) sag('Schulle', 'kicker_noten', { spieler: SP(mvp[0]).kurz }, 'nach', 0.5);
+  chatNachExtra(st);
+  reagieren(c.verlauf.slice(start));
+}
+function chatMonolog(zitat) {
+  if (!paket.chat) return; const c = chatStand(), start = c.verlauf.length; c.uhr += 30; let n = 0;
+  for (const k of profile()) if (hat(k, 'monolog_gesehen')) sag(k, 'monolog_gesehen', {}, 'vor', 1.3);
+  for (const k of profile().sort(() => zr() - 0.5)) { if (n >= 2) break; if (sag(k, 'monolog', { zitat }, 'vor', 0.8)) n++; }
+  reagieren(c.verlauf.slice(start));
+}
+// ---------------------------------------------------------------- Chat-Erweiterungen (Dez. 2026)
+const hat = (k, a) => { const P = CH().manager[k]; return !!(P && P.bausteine && P.bausteine[a] && P.bausteine[a].length); };
+const mitglied = k => profile().includes(k);
+const einer = l => l[Math.floor(zr() * l.length)];
+function vereinsIds(k) { const P = CH().manager[k]; const l = (P && P.profil.vereine_kurz) || []; return Object.keys(paket.vereine).filter(id => l.includes(paket.vereine[id].kurz)); }
+function vereinId(name) { return Object.keys(paket.vereine).find(id => paket.vereine[id].name === name || paket.vereine[id].kurz === name) || null; }
+function tabPlatz(id) {
+  const t = Object.values(z.tabelle).sort((a, b) => b.pkt - a.pkt || (b.tf - b.tg) - (a.tf - a.tg) || b.tf - a.tf);
+  const i = t.findIndex(x => x.id === id); return i < 0 ? null : i + 1;
+}
+function blockVerein(k) {
+  const zaehl = {}; for (const pid of z.manager[k].kader) { const v = SP(pid).verein; zaehl[v] = (zaehl[v] || 0) + 1; }
+  const top = Object.entries(zaehl).sort((a, b) => b[1] - a[1])[0]; return top && top[1] >= 3 ? V(top[0]).kurz : null;
+}
+function saisonSummen() {
+  const s = {}; for (const st of z.spieltage) for (const [pid, x] of Object.entries(st.spieler)) { const a = s[pid] || (s[pid] = { p: 0, t: 0 }); a.p += x.punkte || 0; a.t += x.tore || 0; }
+  return Object.entries(s);
+}
+function highlight() {
+  const s = saisonSummen(); if (!s.length) return null;
+  const p = s.slice().sort((a, b) => b[1].p - a[1].p)[0], t = s.slice().sort((a, b) => b[1].t - a[1].t)[0];
+  const l = [`${SP(p[0]).kurz} nun bester Spieler der Liga (${p[1].p} Punkte)`];
+  if (t[1].t >= 3) l.push(`${SP(t[0]).kurz} mit ${t[1].t} Toren vorne`);
+  return einer(l);
+}
+function zwischendurchKontext(k) {
+  const ctx = { verein: V(einer(Object.keys(paket.vereine))).kurz, anderer: einer(Object.keys(z.manager).filter(x => x !== k)) };
+  const letzter = z.spieltage[z.spieltage.length - 1];
+  if (letzter) {  // Marys Kickbase-Vergleich: nur bei einem echten Ausreißer
+    const top = Object.entries(letzter.spieler).sort((a, b) => b[1].punkte - a[1].punkte)[0];
+    if (top && top[1].punkte >= 18) { ctx.spieler = SP(top[0]).kurz; ctx.anzahl = Math.round((top[1].punkte * 22 + zr() * 80) / 10) * 10; }
+  }
+  return ctx;
+}
+// vor dem Spieltag
+function chatVorExtra(n, basis, e) {
+  const c = chatStand();
+  // Kaderwahl vorstellen (nur vor dem 1. Spieltag)
+  if (n === 1) for (const k of profile()) if (hat(k, 'kader_vorgestellt')) {
+    const kd = z.manager[k].kader, nicht = Object.values(paket.spieler).filter(s => !kd.includes(s.id) && (s.punkte || 0) >= 60);
+    sag(k, 'kader_vorgestellt', { blockverein: blockVerein(k), spieler: nicht.length ? einer(nicht).kurz : null }, 'vor', 1.5);
+  }
+  // Last-Minute-Wechsel aus dem eigenen Kader
+  for (const x of (e ? e.news : []).filter(x => x.art === 'abgang' && x.pid))
+    for (const k of profile()) if (z.manager[k].kader.includes(x.pid)) sag(k, 'spieler_wechselt', { spieler: SP(x.pid).kurz, ziel: x.ziel }, 'vor', 1.2);
+  // Lieblingsverein (Marco hat seinen eigenen Zweig)
+  for (const k of profile()) if (k !== 'Marco' && hat(k, 'lieblingsverein') && zr() < 0.12) {
+    const ids = vereinsIds(k); sag(k, 'lieblingsverein', { ...basis, verein: ids.length ? V(ids[0]).kurz : null }, 'vor');
+  }
+  // Stadionbesuch (Fabi)
+  const letzter = z.spieltage[z.spieltage.length - 1];
+  if (letzter && letzter.spiele && letzter.spiele.length) for (const k of profile()) if (hat(k, 'stadion') && zr() < 0.25) {
+    const g = einer(letzter.spiele); sag(k, 'stadion', { stadion: `${V(g.heim).kurz} gegen ${V(g.gast).kurz}` }, 'vor');
+  }
+  // Hamburger Derby-Stichelei
+  const D = CH().derby; if (D) for (const p of D.paare) {
+    const ids = p.vereine.map(vereinId);
+    const woche = !!(ids[0] && ids[1] && paket.spielplan.some(m => m.spieltag === n && ids.includes(m.heim) && ids.includes(m.gast)));
+    if (!woche && (zr() > 0.07 || (c.derbyZuletzt && n - c.derbyZuletzt < 6))) continue;
+    const reihe = [p.a, p.b].sort(() => zr() - 0.5), erster = reihe.find(mitglied); if (!erster) continue;
+    const zweiter = reihe.find(k => k !== erster);
+    const ctx = k => {
+      const eigen = k === p.a ? ids[0] : ids[1], fremd = k === p.a ? ids[1] : ids[0];
+      const o = { tabellenplatz: eigen && fremd ? tabPlatz(eigen) : null, anderer: null, spieler: null };
+      if (fremd) for (const [m, mm] of Object.entries(z.manager)) { if (m === k) continue; const s = mm.kader.find(pid => SP(pid).verein === fremd); if (s) { o.anderer = m; o.spieler = SP(s).kurz; break; } }
+      return o;
+    };
+    const an = k => woche && hat(k, 'derby_woche') ? 'derby_woche' : 'derby';
+    if (!poste(erster, baustein(erster, an(erster), ctx(erster)), 'vor')) continue;
+    c.derbyZuletzt = n;
+    if (mitglied(zweiter) && zr() < 0.7) poste(zweiter, baustein(zweiter, an(zweiter), ctx(zweiter)), 'vor');
+  }
+}
+// nach dem Spieltag
+function chatNachExtra(st) {
+  const c = chatStand(), rl = rangliste(), grang = k => { const x = rl.find(y => y.m.kurz === k); return x ? x.rang : 99; };
+  const P = pid => (st.spieler[pid] || {}).punkte || 0;
+  for (const k of profile()) {
+    const L = managerLage(st, k), elf = st.manager[k].startelf;
+    // Marys Abwehr
+    if (hat(k, 'ohne_abwehr') || hat(k, 'abwehr_punktet')) {
+      const abP = elf.filter(pid => SP(pid).position === 'DEFENDER').reduce((a, pid) => a + P(pid), 0);
+      if (L.rang <= 4 && abP <= 4) sag(k, 'ohne_abwehr', { abwehrP: abP, rang: L.rang }, 'nach', 1.3);
+      else if (L.rang <= 4 && abP >= 15) sag(k, 'abwehr_punktet', { abwehrP: abP, rang: L.rang }, 'nach', 1.3);
+    }
+    // Minuspunkte
+    if (L.schlechtesterP < 0) sag(k, 'minuspunkte', { schlechtester: L.schlechtester, schlechtesterP: L.schlechtesterP }, 'nach', 0.7);
+    // auf der Bank verspielt
+    const bank = z.manager[k].kader.filter(pid => !elf.includes(pid)), bankTop = Math.max(0, ...bank.map(P));
+    if (bankTop >= 8 && bankTop - L.schlechtesterP >= 8) sag(k, 'bank_verspielt', { bankP: bank.reduce((a, pid) => a + Math.max(0, P(pid)), 0) }, 'nach', 0.8);
+  }
+  // Sche verteidigt seinen Spieler
+  if (mitglied('Sche') && st.manager.Sche) {
+    const schwach = st.manager.Sche.startelf.find(pid => (st.spieler[pid] || {}).note >= 4.5);
+    const pause = c.verteidigtZuletzt && st.nr - c.verteidigtZuletzt < 4;
+    if (schwach && !pause && zr() < 0.25 && sag('Sche', 'spieler_verteidigen', { spieler: SP(schwach).kurz, anderer: 'Gordon' }, 'nach', 1.3)) c.verteidigtZuletzt = st.nr;
+  }
+  // Rivalen
+  c.rivStand = c.rivStand || {};
+  for (const p of (CH().rivalitaeten || { paare: [] }).paare) {
+    if (!mitglied(p.jaeger) || !z.manager[p.ziel]) continue;
+    const vorn = grang(p.jaeger) < grang(p.ziel), key = p.jaeger + '>' + p.ziel, alt = c.rivStand[key]; c.rivStand[key] = vorn;
+    const wechsel = alt !== undefined && alt !== vorn; if (!wechsel && zr() > 0.07) continue;
+    sag(p.jaeger, vorn ? 'vor_rivale' : 'hinter_rivale', { anderer: chatName(p.ziel, p.jaeger), gesamtrang: grang(p.jaeger) }, 'nach', wechsel ? 1.4 : 0.8);
+  }
+  // Streit (Chris ↔ Gordon), etwa alle 4–6 Spieltage
+  const mvp = Object.entries(st.spieler).find(([, x]) => x.mvp);
+  for (const p of ((CH().streit || {}).paare || [])) {
+    const A = p.a, B = p.b; if (!z.manager[A] || !z.manager[B]) continue;
+    if (c.streitZuletzt && st.nr - c.streitZuletzt < 4) continue; if (zr() > 0.3) continue;
+    const ctx = { spieler: mvp ? SP(mvp[0]).kurz : null, verein: mvp ? V(mvp[1].verein).kurz : null };
+    let n = 0;
+    if (A !== ich && poste(A, baustein(A, zr() < 0.5 ? 'klarstellung' : 'kicker_noten', ctx), 'nach')) n++;
+    if (B !== ich && poste(B, baustein(B, 'streit_kontra', ctx), 'nach')) n++;
+    if (A !== ich && zr() < 0.6 && poste(A, baustein(A, 'streit_kontra', ctx), 'nach')) n++;
+    const leiser = [A, B].filter(k => k !== ich); if (leiser.length) { const w = einer(leiser); poste(w, baustein(w, 'versoehnen', { highlight: highlight() }), 'nach'); }
+    if (n) c.streitZuletzt = st.nr;
+  }
+  // Chris kündigt den Monolog an
+  if (mitglied('Chris') && zr() < 0.25) {
+    c.gaeste = c.gaeste || []; const gaeste = profile().filter(k => k !== 'Chris' && hat(k, 'interview_gegeben') && !c.gaeste.includes(k));
+    let gast = null, m;
+    if (gaeste.length && z.nr >= 6 && zr() < 0.15) { gast = einer(gaeste); c.gaeste.push(gast); m = poste('Chris', baustein('Chris', 'monolog_gast', { anderer: gast }), 'nach'); }
+    else m = poste('Chris', baustein('Chris', 'monolog_hinweis', { highlight: highlight() }), 'nach');
+    if (m) {
+      for (const k of profile()) { if (k === gast) continue; if (hat(k, 'monolog_gesehen')) sag(k, 'monolog_gesehen', {}, 'nach', 1.3); else if (hat(k, 'video')) sag(k, 'video', {}, 'nach', 0.8); }
+      if (gast) poste(gast, baustein(gast, 'interview_gegeben', {}), 'nach');
+    }
+  }
+}
+function chatSeite() {
+  const c = chatStand();
+  $('#titel').innerHTML = `<small>WhatsApp-Gruppe</small>Spreeliga`;
+  $('#aktion').innerHTML = '';
+  let html = '', letzteTr = '', letzterVon = null;
+  for (const m of c.verlauf) {
+    const tr = m.phase === 'vor' ? `vor dem ${m.st}. Spieltag` : `nach dem ${m.st}. Spieltag`;
+    if (tr !== letzteTr) { html += `<div class="trenner">${tr}</div>`; letzteTr = tr; letzterVon = null; }
+    const folge = letzterVon === m.von; letzterVon = m.von;
+    html += `<div class="msg ${m.von === ich ? 'ich' : ''} ${folge ? 'folge' : ''} ${m.reaktionen.length ? 'mitreakt' : ''}">${kopf(m.von)}<div class="blase"><div class="wer" style="color:${FARBE[m.von] || '#333'}">${esc(m.von)}</div>${esc(m.text)}<span class="zeit">${m.zeit}</span>${m.reaktionen.length ? `<span class="reakt">${m.reaktionen.map(r => r.emoji).join('')}</span>` : ''}</div></div>`;
+  }
+  const mitglieder = Object.keys(paket.manager);
+  const orakelOffen = ich === 'Chris' && !c.orakel.menschTipp && c.vorST === nr() && z.nr < z.ende;
+  $('#haupt').innerHTML = `<div class="handy"><div class="kopf"><b>Spreeliga ⚽</b><small>${mitglieder.join(', ')}</small></div>
+    ${orakelOffen ? `<div class="orakelwahl">🔮 Orakel, dein Tipp für den ${nr()}. Spieltag: ${mitglieder.map(k => `<button data-tipp="${k}" title="${k}">${kopf(k)}</button>`).join('')}</div>` : ''}
+    <div class="verlauf" id="verlauf">${html || '<div class="trenner">Noch ist es still in der Gruppe.</div>'}</div></div>`;
+  const v = $('#verlauf'); v.scrollTop = v.scrollHeight;
+  c.gelesen = c.verlauf.filter(m => m.von !== ich).length;
+  document.querySelectorAll('[data-tipp]').forEach(b => b.onclick = () => {
+    c.orakel.menschTipp = b.dataset.tipp; const vh = CH().orakel.vorhersage;
+    poste('Chris', vh[Math.floor(zr() * vh.length)].replace('{tipp}', b.dataset.tipp), 'vor', { orakel: true }); zeige('chat');
+  });
+}
+</script>
+</body>
+</html>

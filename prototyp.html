@@ -122,6 +122,8 @@ tr.wahl{background:var(--rot-hell)}
 .buehne{position:relative;width:min(100%,calc((var(--vh) - 110px)*4/3));aspect-ratio:4/3;margin:0 auto;border-radius:14px;overflow:hidden;box-shadow:var(--schatten);container-type:inline-size;background:#1a1410;user-select:none;-webkit-user-select:none}
 .buehne img.bg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .buehne img.nacht{opacity:0;transition:opacity .8s}
+.buehne img.schal{position:absolute;left:19.959%;top:15.930%;width:6.975%;height:31.031%;pointer-events:none;z-index:1}
+@media (prefers-color-scheme:dark){.buehne img.schal:not(.nacht){opacity:0}}
 @media (prefers-color-scheme:dark){.buehne img.nacht{opacity:1}}
 .hs{position:absolute;border:0;background:transparent;padding:0;min-height:0;border-radius:1.2cqw;cursor:pointer;z-index:2}
 .hs::after{content:attr(data-name);position:absolute;left:50%;top:100%;transform:translate(-50%,.4cqw);background:rgba(20,16,12,.86);color:#fff;font-size:1.3cqw;font-weight:700;padding:.3cqw .9cqw;border-radius:.6cqw;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
@@ -153,6 +155,26 @@ tr.wahl{background:var(--rot-hell)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:40;padding:20px}
 .modal>.karte{max-width:620px;width:100%;max-height:86vh;overflow:auto;margin:0}
 .modal .zu{float:right;min-height:34px;margin:6px}
+.modal .karte:has(.chronik){background:#f6edd6;max-width:680px}
+.chronik{font-family:Georgia,"Times New Roman",serif;color:#3a2a14;padding:6px 22px 18px}
+.ch-kopf{text-align:center;padding:10px 0 12px;border-bottom:3px double #a07c3c}
+.ch-kopf small{display:block;font:700 11px/1 -apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.25em;text-transform:uppercase;color:#8a6a35}
+.ch-kopf b{display:block;font-size:27px;margin:6px 0 2px;font-style:italic}
+.ch-kopf span{font-size:13px;color:#7a6040}
+.ch-spitze{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:14px 0 12px;border-bottom:1px solid #d6c39a}
+.ch-spitze>div{display:flex;flex-direction:column;align-items:center;min-width:78px;padding:6px 4px;border-radius:10px}
+.ch-spitze>div.erst{background:rgba(201,162,67,.22);box-shadow:inset 0 0 0 1px #c9a243}
+.ch-spitze .avw{width:42px;height:42px;margin:0 0 4px}.ch-spitze b{font-size:14px}.ch-spitze span{color:#b8860b;font-size:12px;letter-spacing:-.05em;max-width:84px;text-align:center;line-height:1.1}.ch-spitze small{font-size:11px;color:#7a6040}
+.chronik.lat .ch-spitze span{color:#c8102e}
+.ch-aera{margin:14px 0 4px;font:700 11px/1.2 -apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8a6a35;display:flex;align-items:center;gap:8px}
+.ch-aera::after{content:'';flex:1;border-top:1px solid #d6c39a}
+.ch-zeile{display:grid;grid-template-columns:72px 34px 1fr auto;gap:10px;align-items:center;padding:5px 0;border-bottom:1px dotted #cdb88a}
+.ch-zeile .avw{width:32px;height:32px;margin:0}
+.ch-saison{font-weight:700;font-size:15px}.ch-name{font-size:16px}.ch-name small{display:block;font-size:12px;color:#8a6a35;font-style:italic}
+.ch-lat{color:#a3302a!important}
+.ch-pkt{font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
+.leerkopf{display:inline-flex!important;align-items:center;justify-content:center;background:#e3d4b0;color:#8a6a35;font-weight:700}
+.ch-fuss{margin-top:12px;font-size:12px;color:#8a6a35;font-style:italic;text-align:center}
 /* Raumleiste */
 .raeume{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:0 auto 12px}
 .raeume button{min-height:38px;padding:0 12px;font-size:14px;border-radius:999px;position:relative}
@@ -178,10 +200,9 @@ tr.wahl{background:var(--rot-hell)}
 .tv .fuss{background:rgba(255,255,255,.1);padding:.35cqw 1cqw;font-size:1.05cqw;white-space:nowrap;overflow:hidden}
 @keyframes rein{from{opacity:0;transform:translateY(-.6cqw)}to{opacity:1;transform:none}}
 /* Studio */
-.monolog-logo{position:absolute;left:24%;top:9%;width:52%;text-align:center;z-index:1;pointer-events:none;color:#fff}
-.monolog-logo small{display:block;font-size:1.3cqw;letter-spacing:.4em;font-weight:700;opacity:.8}
-.monolog-logo b{display:block;font-size:4.6cqw;font-weight:900;letter-spacing:-.02em;line-height:1;text-shadow:0 0 1.5cqw rgba(110,150,255,.55)}
-.monolog-logo b span{color:#ff4d5e}
+.monolog-logo{position:absolute;left:30%;top:7.5%;width:40%;text-align:center;z-index:1;pointer-events:none;color:#fff;display:flex;flex-direction:column;align-items:center;gap:.8cqw}
+.monolog-logo img{height:8.2cqw;width:auto;border-radius:.3cqw;box-shadow:0 0 2.4cqw rgba(236,0,10,.55),0 0 .6cqw rgba(255,80,80,.5)}
+.monolog-logo b{font-family:"Oswald","Bebas Neue","Arial Narrow","Roboto Condensed",Impact,sans-serif;font-stretch:condensed;font-size:2.5cqw;font-weight:800;letter-spacing:.06em;line-height:1;text-shadow:0 0 1.2cqw rgba(255,255,255,.55),0 0 .3cqw rgba(255,255,255,.8)}
 .zitat{position:absolute;left:23%;top:23.5%;width:48%;height:15%;z-index:1;color:#fff;text-align:center;font-weight:700;line-height:1.25;font-style:italic;text-shadow:0 .2cqw .6cqw rgba(0,0,0,.6);overflow:hidden;display:flex;flex-direction:column;justify-content:center}
 .zitat small{display:block;font-style:normal;font-size:.62em;opacity:.8;margin-top:.4em}
 .monitor{position:absolute;left:16.2%;top:43.2%;width:17.2%;height:15.2%;z-index:1;color:#cfe3ff;line-height:1.3;padding:.5cqw .7cqw;overflow:hidden;pointer-events:none;white-space:nowrap}
@@ -199,7 +220,9 @@ tr.wahl{background:var(--rot-hell)}
 /* Kneipe */
 .rahmen{position:absolute;z-index:1;overflow:hidden;pointer-events:none;background:#2a1d12}
 .rahmen img{width:100%;height:100%;object-fit:cover;filter:sepia(.35) saturate(.9)}
-.rahmen em{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);color:#f3e2b8;font-style:normal;font-size:.85cqw;font-weight:700;text-align:center;padding:.1cqw 0}
+.messing{position:absolute;z-index:1;pointer-events:none;width:6.8%;height:2.3%;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;font-weight:800;color:#3b2508;letter-spacing:.02em;border-radius:.3cqw;background:linear-gradient(180deg,#f3d98b,#c9a243 55%,#a9822c);box-shadow:0 .15cqw .3cqw rgba(0,0,0,.55),inset 0 0 0 .08cqw rgba(255,240,190,.7)}
+.messing.rot{background:linear-gradient(180deg,#ff8a7a,#c8102e 60%,#8e0b20);color:#fff}
+.laterne-bild{box-shadow:0 0 1.6cqw rgba(255,40,30,.75)}.laterne-bild img{filter:sepia(.4) saturate(1.3) hue-rotate(-12deg) brightness(.95)}
 /* Spreeliga-Chat */
 .handy{max-width:620px;margin:0 auto;border-radius:22px;overflow:hidden;box-shadow:var(--schatten);border:1px solid var(--linie);background:#efe6d8 url(grafik/chat-muster.webp) center/420px repeat;display:flex;flex-direction:column;height:calc(var(--vh) - 170px);min-height:420px}
 @media (prefers-color-scheme:dark){.handy{background-color:#14161b;background-blend-mode:multiply}}
@@ -856,10 +879,12 @@ function modal(html) {
   document.body.appendChild(d);
 }
 // Büro: tippbare Stellen in Prozent der Bildfläche (Bild 4:3)
+// Schal am Garderobenständer in den Farben des Lieblingsvereins (ohne Eintrag: braun-weißer Spreeliga-Schal)
+const SCHAL = { Marco: 'bvb', Tim: 'bvb', Nico: 'bvb', Mary: 'bayern', Sche: 'union', Oli: 'hansa', Luki: 'hsv' };
 const BUERO_HS = [
   { id: 'tuer', name: 'Trophäenraum', x: 0.5, y: 5, w: 13.5, h: 62 },
   { id: 'kalender', name: 'Nächster Spieltag', x: 27, y: 6.5, w: 22, h: 27 },
-  { id: 'pinnwand', name: 'Spreeliga-Tabelle', x: 50.5, y: 10, w: 20.5, h: 26 },
+  { id: 'pinnwand', name: 'Spreeliga-Tabelle', x: 50.5, y: 10, w: 20.5, h: 26, oben: true },
   { id: 'tv', name: 'Konferenz', x: 71, y: 27.5, w: 12.5, h: 14.5 },
   { id: 'fenster', name: 'Bundesliga-Tabelle', x: 84, y: 1, w: 16, h: 40 },
   { id: 'telefon', name: 'Telefon', x: 15, y: 52, w: 18, h: 12.5, oben: true },
@@ -876,6 +901,7 @@ function bueroSeite() {
   const anzSchlag = letzte ? (letzte.schlagzeilen || []).length : 0;
   $('#haupt').innerHTML = `<div class="buehne" id="buehne">
     <img class="bg" src="${GRAFIK}buero.webp" alt=""><img class="bg nacht" src="${GRAFIK}buero-nacht.webp" alt="">
+    ${SCHAL[ich] ? `<img class="schal" src="${GRAFIK}schal/schal-${SCHAL[ich]}-tag.webp" alt=""><img class="schal nacht" src="${GRAFIK}schal/schal-${SCHAL[ich]}-nacht.webp" alt="">` : ''}
     <div class="ov kal" data-fs="1.25" style="left:32%;top:15.5%;width:12%;height:12%">${z.nr >= z.ende ? '<b>🏁</b>Saisonende' : `<b>${n}</b>Spieltag`}</div>
     <div class="ov lap" data-fs="1.35" style="left:44.8%;top:43%;width:12.6%;height:12%"><span>${kopf(ich)}</span><b>Platz ${rang}</b><span>${m.gesamt} Pkt</span></div>
     ${anzSchlag ? `<span class="badge" style="left:84.5%;top:52.5%">${anzSchlag}</span>` : ''}
@@ -1041,7 +1067,7 @@ function studioSeite() {
   const r = L ? zufall(L.st.nr * 31 + L.punkte) : null;
   const frage = L ? fuelle(waehle(FRAGEN[L.lage], r), L) : '';
   $('#haupt').innerHTML = `<div class="buehne mitkopf"><img class="bg" src="${GRAFIK}studio.webp" alt="">
-      <div class="monolog-logo"><small>SPREELIGA</small><b>Mono<span>log</span></b></div>
+      <div class="monolog-logo"><img src="${GRAFIK}monolog-studio.png" alt=""><b>SPREELIGA MONOLOG</b></div>
       ${iv ? `<div class="zitat" data-fs="1.9">„${esc(iv.antwort)}“<small>${esc(paket.manager[ich].name)} nach dem ${L.st.nr}. Spieltag</small></div>` : ''}
       <div class="monitor" data-fs="1.05">${L ? `<b>${L.st.nr}. Spieltag</b>Platz ${L.rang} · ${L.punkte} Pkt<br>Gesamt: Platz ${L.gesamt}<br>Bester: ${esc(L.best)} (${L.bestP})<br>Tagessieg: ${esc(L.rang === 1 ? 'du' : L.sieger)}` : '<b>Noch kein Spieltag</b>Hier sprichst du nach jedem Spieltag in die Kamera.'}</div>
       ${L && !iv ? `<div class="fragen"><p><small>Monolog fragt nach</small>${frage}</p><div class="wahl">${ANTWORTEN[L.lage].map(([ton, t], i) => `<button data-a="${i}"><em>${ton}</em>„${fuelle(t, L)}“</button>`).join('')}</div></div>` : ''}
@@ -1056,10 +1082,26 @@ function studioSeite() {
 
 // ---------------------------------------------------------------- Archiv des Chronisten
 const SAISON = j => `${j}/${String(+j + 1).slice(2)}`;
-function chronikHtml() {
-  const l = (paket.titel && paket.titel.meister) || [];
-  return `<h3><span>Chronik</span><span>Meister seit 2005/06</span></h3><table>${l.slice().reverse().map(t => `<tr><td>${t.saison}</td><td>${t.kurz ? kopf(t.kurz) : '<span class="avw"></span>'}${esc(t.kurz ? paket.manager[t.kurz].name : t.name)}${t.geteiltMit ? ' <small style="color:var(--leise)">(geteilt)</small>' : ''}</td><td class="z st-p">${t.punkte.toLocaleString('de-DE')}</td></tr>`).join('')}</table>
-    <div class="hinweis">Quelle: Chronik/ewige Tabelle. Ab 2021/22 zählen Startelf und Einwechslung doppelt, ab 2025/26 auch Vorlagen – die Punktzahlen sind darum nur innerhalb einer Ära vergleichbar.</div>`;
+function chronikHtml(modus) {
+  const T = paket.titel || {}, M = T.meister || [], L = T.laternen || [];
+  const name = t => t.kurz && paket.manager[t.kurz] ? paket.manager[t.kurz].name : t.name;
+  const bild = t => t.kurz && paket.manager[t.kurz] ? kopf(t.kurz) : '<span class="avw leerkopf">?</span>';
+  const lat = modus === 'laternen', liste = lat ? L : M;
+  const zaehl = {}; for (const t of liste) { const k = t.kurz || t.name; zaehl[k] = (zaehl[k] || 0) + 1; }
+  const spitze = Object.entries(zaehl).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const latVon = s => L.find(x => x.saison === s);
+  const aera = s => { const j = +s.slice(0, 4); return j >= 2025 ? 'Seit 2025/26 · mit Vorlagen' : j >= 2021 ? '2021/22 – 2024/25 · Startelf & Einwechslung doppelt' : '2005/06 – 2020/21 · klassische Wertung'; };
+  let letzteAera = '', zeilen = '';
+  for (const t of liste.slice().reverse()) {
+    const a = aera(t.saison); if (a !== letzteAera) { zeilen += `<div class="ch-aera">${a}</div>`; letzteAera = a; }
+    const l = !lat && latVon(t.saison);
+    zeilen += `<div class="ch-zeile"><span class="ch-saison">${t.saison}</span>${bild(t)}<span class="ch-name">${esc(name(t))}${t.geteiltMit ? ` <small>(geteilt mit ${esc(t.geteiltMit)})</small>` : ''}${l ? `<small class="ch-lat">🏮 ${esc(name(l))}</small>` : ''}</span><span class="ch-pkt">${t.punkte != null ? t.punkte.toLocaleString('de-DE') : ''}</span></div>`;
+  }
+  return `<div class="chronik ${lat ? 'lat' : ''}">
+    <div class="ch-kopf"><small>${lat ? 'Kabinett des Schreckens' : 'Archiv des Chronisten'}</small><b>${lat ? 'Die Roten Laternen' : 'Chronik der Spreeliga'}</b><span>${lat ? 'Letzter der Saison' : 'Meister'} seit 2005/06 · ${new Set(liste.map(t => t.saison)).size} Spielzeiten</span></div>
+    <div class="ch-spitze">${spitze.map(([k, n], i) => `<div class="${i === 0 ? 'erst' : ''}">${paket.manager[k] ? kopf(k) : '<span class="avw leerkopf">?</span>'}<b>${esc(paket.manager[k] ? k : k.split(' ')[0])}</b><span>${lat ? '🏮'.repeat(Math.min(n, 5)) : '★'.repeat(Math.min(n, 8))}</span><small>${n}×</small></div>`).join('')}</div>
+    <div class="ch-liste">${zeilen}</div>
+    <div class="ch-fuss">Quelle: Chronik/ewige Tabelle. Die Punktzahlen sind nur innerhalb einer Ära vergleichbar.</div></div>`;
 }
 function rekordeHtml() {
   const tage = [], saisons = [], siege = {};
@@ -1136,11 +1178,14 @@ function geruechte() {
 }
 const RAHMEN = [{ x: 70.3, y: 15.2, w: 8, h: 13.2 }, { x: 80.7, y: 25.9, w: 6.2, h: 10.6 }, { x: 72.9, y: 31.3, w: 5.4, h: 6.2 }, { x: 41.2, y: 27, w: 2.7, h: 7.8 }];
 function kneipeSeite() {
-  const l = ((paket.titel && paket.titel.meister) || []).filter(t => t.kurz).slice().reverse().slice(0, RAHMEN.length);
+  const l = ((paket.titel && paket.titel.meister) || []).filter(t => t.kurz).slice().reverse().slice(0, 3);
+  const lat = ((paket.titel && paket.titel.laternen) || []).slice(-1)[0];
   $('#titel').innerHTML = `<small>Stammkneipe</small>Zum letzten Spieltag`;
   $('#aktion').innerHTML = '';
   $('#haupt').innerHTML = `<div class="buehne mitkopf"><img class="bg" src="${GRAFIK}kneipe.webp" alt="">
-      ${l.map((t, i) => { const R = RAHMEN[i]; return `<div class="rahmen" style="left:${R.x}%;top:${R.y}%;width:${R.w}%;height:${R.h}%"><img src="${paket.manager[t.kurz].avatar || TRIKOT}" alt="">${i < 2 ? `<em>${t.saison}</em>` : ''}</div>`; }).join('')}
+      ${l.slice(0, 3).map((t, i) => { const R = RAHMEN[i]; return `<div class="rahmen" style="left:${R.x}%;top:${R.y}%;width:${R.w}%;height:${R.h}%"><img src="${paket.manager[t.kurz].avatar || TRIKOT}" alt=""></div><div class="messing" data-fs="0.85" style="left:${R.x + R.w / 2 - 3.4}%;top:${R.y + R.h + 0.6}%">${t.saison}</div>`; }).join('')}
+      ${lat ? (() => { const R = RAHMEN[3]; return `<div class="rahmen laterne-bild" style="left:${R.x}%;top:${R.y}%;width:${R.w}%;height:${R.h}%"><img src="${lat.kurz && paket.manager[lat.kurz] ? paket.manager[lat.kurz].avatar : TRIKOT}" alt=""></div><div class="messing rot" data-fs="0.75" style="left:${R.x + R.w / 2 - 3.4}%;top:${R.y + R.h + 0.6}%">🏮 ${lat.saison}</div>`; })() : ''}
+      <button class="hs" data-name="Rote Laterne" style="left:39.5%;top:24%;width:6%;height:17%" id="laterne"></button>
       <button class="hs oben links" data-name="Gerüchteküche am Tresen" style="left:0;top:40%;width:48%;height:58%" id="tresen"></button>
       <button class="hs" data-name="Galerie der Meister" style="left:69%;top:13%;width:19.5%;height:26%" id="galerie"></button>
       <button class="hs rechts" data-name="Bundesliga-Tabelle" style="left:79.5%;top:4.5%;width:14.5%;height:17%" id="tv"></button>
@@ -1149,6 +1194,7 @@ function kneipeSeite() {
     </div>`;
   $('#tresen').onclick = () => modal(`<h3><span>Gerüchteküche</span><span>vor dem ${nr()}. Spieltag</span></h3>${geruechte().map(g => `<div class="news"><span class="ic">🍺</span><div>${esc(g)}</div></div>`).join('')}`);
   $('#galerie').onclick = () => modal(chronikHtml());
+  $('#laterne').onclick = () => modal(chronikHtml('laternen'));
   $('#tv').onclick = () => modal(tabelleKarte());
   $('#stamm').onclick = () => modal(spreeligaKarte(!!z.spieltage.length));
   $('#dart').onclick = () => { const w = [180, 26, 3, 60, 41, 100, 1, 85][Math.floor(Math.random() * 8)]; meldung(w === 180 ? '🎯 180!!! Der ganze Laden jubelt.' : w < 10 ? `🎯 ${w}. Die Wand hat jetzt ein Loch mehr.` : `🎯 ${w} Punkte.`); };
@@ -1337,9 +1383,32 @@ function zwischendurchKontext(k) {
   }
   return ctx;
 }
+// gelegentlich ein typisches Emoji anhängen (je Schreiber unterschiedlich oft)
+function mitEmoji(k, text) {
+  const ST = CH().smalltalk || {}, P = CH().manager[k], a = (ST.emoji_anteil || {})[k] ?? 0.3;
+  const l = ((P && P.profil.emojis) || []).filter(x => !/^[;:]/.test(x));
+  return l.length && zr() < a ? `${text} ${einer(l)}` : text;
+}
+// normale Gesprächsfetzen: einer fragt, ein bis drei antworten
+function smalltalk(n) {
+  const ST = CH().smalltalk; if (!ST || !ST.themen || !ST.themen.length) return;
+  const c = chatStand(); if (c.smalltalkZuletzt === n || zr() > 0.3 * (OPT.chat || 1)) return;
+  const t = einer(ST.themen), spiele = paket.spielplan.filter(m => m.spieltag === n), g = spiele.length ? einer(spiele) : null;
+  const ctx = { heim: g ? V(g.heim).kurz : null, gast: g ? V(g.gast).kurz : null };
+  const fuell = l => l.map(x => x.replace(/\{(\w+)\}/g, (a, k) => ctx[k] == null ? '\u0000' : ctx[k])).filter(x => !x.includes('\u0000'));
+  const fragen = fuell(t.fragen), antworten = fuell(t.antworten).sort(() => zr() - 0.5);
+  const wer = profile().filter(k => zr() < aktiv(k) + 0.15); if (!fragen.length || !wer.length) return;
+  const frager = einer(wer); poste(frager, einer(fragen), 'vor'); c.smalltalkZuletzt = n;
+  const ziel = 1 + Math.floor(zr() * 3); let k2 = 0;
+  for (const k of profile().filter(x => x !== frager).sort(() => zr() - 0.5)) {
+    if (k2 >= ziel || !antworten.length) break;
+    if (zr() < aktiv(k) + 0.1) { poste(k, mitEmoji(k, antworten.pop()), 'vor'); k2++; }
+  }
+}
 // vor dem Spieltag
 function chatVorExtra(n, basis, e) {
   const c = chatStand();
+  smalltalk(n);
   // Kaderwahl vorstellen (nur vor dem 1. Spieltag)
   if (n === 1) for (const k of profile()) if (hat(k, 'kader_vorgestellt')) {
     const kd = z.manager[k].kader, nicht = Object.values(paket.spieler).filter(s => !kd.includes(s.id) && (s.punkte || 0) >= 60);
@@ -1398,7 +1467,11 @@ function chatNachExtra(st) {
   if (mitglied('Sche') && st.manager.Sche) {
     const schwach = st.manager.Sche.startelf.find(pid => (st.spieler[pid] || {}).note >= 4.5);
     const pause = c.verteidigtZuletzt && st.nr - c.verteidigtZuletzt < 4;
-    if (schwach && !pause && zr() < 0.25 && sag('Sche', 'spieler_verteidigen', { spieler: SP(schwach).kurz, anderer: 'Gordon' }, 'nach', 1.3)) c.verteidigtZuletzt = st.nr;
+    if (schwach && !pause && zr() < 0.25) {
+      const sp = SP(schwach).kurz, note = String(st.spieler[schwach].note).replace('.', ',');
+      if (mitglied('Gordon')) poste('Gordon', baustein('Gordon', 'spieler_kritik', { spieler: sp, note }), 'nach');   // erst die Spitze …
+      if (mitglied('Gordon')) { if (poste('Sche', baustein('Sche', 'spieler_verteidigen', { spieler: sp, anderer: 'Gordon' }), 'nach')) c.verteidigtZuletzt = st.nr; }   // … dann die Verteidigung
+    }
   }
   // Rivalen
   c.rivStand = c.rivStand || {};
